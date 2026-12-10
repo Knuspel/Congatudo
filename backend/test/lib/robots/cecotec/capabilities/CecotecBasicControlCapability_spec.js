@@ -1,6 +1,6 @@
 const CecotecBasicControlCapability = require("../../../../../lib/robots/cecotec/capabilities/CecotecBasicControlCapability");
 const sinon = require("sinon");
-const { DeviceMode } = require("@agnoc/core");
+const { DeviceMode } = require("@congatudo/core");
 require("should");
 
 describe("CecotecBasicControlCapability", function () {

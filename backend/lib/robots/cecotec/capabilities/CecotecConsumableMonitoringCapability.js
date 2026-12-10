@@ -1,6 +1,6 @@
 const ConsumableMonitoringCapability = require("../../../core/capabilities/ConsumableMonitoringCapability");
 const ConsumableStateAttribute = require("../../../entities/state/attributes/ConsumableStateAttribute");
-const {CONSUMABLE_TYPE} = require("@agnoc/core");
+const {CONSUMABLE_TYPE} = require("@congatudo/core");
 
 const { TYPE, SUB_TYPE, UNITS } = ConsumableStateAttribute;
 const MAIN_BRUSH_LIFE_TIME = 320 * 60;
@@ -79,7 +79,7 @@ module.exports = class CecotecConsumableMonitoringCapability extends ConsumableM
         }
 
         /**
-         * @type {import("@agnoc/core").ConsumableType}
+         * @type {import("@congatudo/core").ConsumableType}
          */
         let consumable;
 

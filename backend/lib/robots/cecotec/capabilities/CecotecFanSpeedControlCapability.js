@@ -1,5 +1,5 @@
 const FanSpeedControlCapability = require("../../../core/capabilities/FanSpeedControlCapability");
-const {DeviceFanSpeed} = require("@agnoc/core");
+const {DeviceFanSpeed} = require("@congatudo/core");
 
 /**
  * @extends FanSpeedControlCapability<import("../CecotecCongaRobot")>

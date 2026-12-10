@@ -1,5 +1,5 @@
 const SpeakerVolumeControlCapability = require("../../../core/capabilities/SpeakerVolumeControlCapability");
-const { DeviceVoice } = require("@agnoc/core");
+const { DeviceVoice } = require("@congatudo/core");
 
 /**
  * @extends SpeakerVolumeControlCapability<import("../CecotecCongaRobot")>

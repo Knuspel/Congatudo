@@ -1,6 +1,6 @@
 const CecotecQuirkFactory = require("../../../../lib/robots/cecotec/CecotecQuirkFactory");
 const sinon = require("sinon");
-const { DeviceVoice } = require("@agnoc/core");
+const { DeviceVoice } = require("@congatudo/core");
 require("should");
 
 describe("CecotecQuirkFactory", function () {

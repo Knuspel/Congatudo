@@ -1,5 +1,5 @@
 const WaterUsageControlCapability = require("../../../core/capabilities/WaterUsageControlCapability");
-const {DeviceWaterLevel} = require("@agnoc/core");
+const {DeviceWaterLevel} = require("@congatudo/core");
 
 /**
  * @extends WaterUsageControlCapability<import("../CecotecCongaRobot")>

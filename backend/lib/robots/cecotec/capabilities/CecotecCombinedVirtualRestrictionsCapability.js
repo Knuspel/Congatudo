@@ -3,7 +3,7 @@
  */
 
 const CombinedVirtualRestrictionsCapability = require("../../../core/capabilities/CombinedVirtualRestrictionsCapability");
-const {Pixel} = require("@agnoc/core");
+const {Pixel} = require("@congatudo/core");
 
 /**
  * @extends CombinedVirtualRestrictionsCapability<import("../CecotecCongaRobot")>

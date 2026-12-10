@@ -1,6 +1,6 @@
 const DoNotDisturbCapability = require("../../../core/capabilities/DoNotDisturbCapability");
 const ValetudoDNDConfiguration = require("../../../entities/core/ValetudoDNDConfiguration");
-const {DeviceQuietHours, DeviceTime} = require("@agnoc/core");
+const {DeviceQuietHours, DeviceTime} = require("@congatudo/core");
 
 /**
  * @extends DoNotDisturbCapability<import("../CecotecCongaRobot")>

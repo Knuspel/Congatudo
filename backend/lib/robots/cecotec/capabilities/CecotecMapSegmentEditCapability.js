@@ -1,5 +1,5 @@
 const MapSegmentEditCapability = require("../../../core/capabilities/MapSegmentEditCapability");
-const {Pixel} = require("@agnoc/core");
+const {Pixel} = require("@congatudo/core");
 
 /**
  * @extends MapSegmentEditCapability<import("../CecotecCongaRobot")>

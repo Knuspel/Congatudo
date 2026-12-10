@@ -1,5 +1,5 @@
 const BasicControlCapability = require("../../../core/capabilities/BasicControlCapability");
-const { DeviceMode } = require("@agnoc/core");
+const { DeviceMode } = require("@congatudo/core");
 
 const CTRL_VALUE = {
     STOP: 0,

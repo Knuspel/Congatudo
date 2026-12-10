@@ -1,5 +1,5 @@
 const ZoneCleaningCapability = require("../../../core/capabilities/ZoneCleaningCapability");
-const {Pixel} = require("@agnoc/core");
+const {Pixel} = require("@congatudo/core");
 
 /**
  * @extends ZoneCleaningCapability<import("../CecotecCongaRobot")>

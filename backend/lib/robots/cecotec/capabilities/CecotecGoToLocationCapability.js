@@ -1,5 +1,5 @@
 const GoToLocationCapability = require("../../../core/capabilities/GoToLocationCapability");
-const { Position, Pixel } = require("@agnoc/core");
+const { Position, Pixel } = require("@congatudo/core");
 
 /**
  * @extends GoToLocationCapability<import("../CecotecCongaRobot")>

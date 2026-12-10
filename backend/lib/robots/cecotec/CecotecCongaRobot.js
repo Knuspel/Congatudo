@@ -18,7 +18,7 @@ const {
     DeviceFanSpeed,
     DeviceWaterLevel,
     DeviceState,
-} = require("@agnoc/core");
+} = require("@congatudo/core");
 const {
     ValetudoMap,
     PointMapEntity,
@@ -27,8 +27,8 @@ const {
     PolygonMapEntity,
     LineMapEntity,
 } = require("../../entities/map");
-const { DeviceError } = require("@agnoc/core/lib/value-objects/device-error.value-object");
-const { DeviceMode } = require("@agnoc/core");
+const { DeviceError } = require("@congatudo/core/lib/value-objects/device-error.value-object");
+const { DeviceMode } = require("@congatudo/core");
 
 const DEVICE_MODE_TO_STATUS_STATE_FLAG = {
     [DeviceMode.VALUE.NONE]: StatusStateAttribute.FLAG.NONE,
@@ -288,7 +288,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @type {import("@agnoc/core").Robot|undefined}
+     * @type {import("@congatudo/core").Robot|undefined}
      */
     get robot() {
         return this.server.getRobots().find((robot) => {
@@ -301,7 +301,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     onAddRobot(robot) {
         Logger.info(`Added new robot with id '${robot.device.id}'`);
@@ -321,7 +321,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     onUpdateDevice(robot) {
         const oldStatus =
@@ -380,7 +380,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getRobotEntity(map) {
         if (!map.robot) {
@@ -400,7 +400,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getChargerEntity(map) {
         if (!map.charger) {
@@ -420,7 +420,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getGoToTarget(map) {
         if (!map.currentSpot) {
@@ -440,7 +440,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     updatePathPoints(map) {
         if (!map.robot || map.robotPath.length > 0) {
@@ -454,7 +454,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getPathEntity(map) {
         const offset = map.size.y;
@@ -482,7 +482,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getMapEntities(map) {
         const { size, grid } = map;
@@ -610,8 +610,8 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
-     * @param {import("@agnoc/core").Room} room
+     * @param {import("@congatudo/core").DeviceMap} map
+     * @param {import("@congatudo/core").Room} room
      */
     getSegmentEntity(map, room) {
         const offset = map.size.y; // 800 in Conga 3490
@@ -674,7 +674,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }*/
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      * @param {any[]} fullMap
      */
     getSegmentEntities(map, fullMap) {
@@ -717,7 +717,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").DeviceMap} map
+     * @param {import("@congatudo/core").DeviceMap} map
      */
     getRestrictedZoneEntities(map) {
         const offset = map.size.y;
@@ -760,7 +760,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     onUpdateMap(robot) {
         const { map } = robot.device;
@@ -794,7 +794,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     onUpdateChargerPosition(robot) {
         const { map } = robot.device;
@@ -816,7 +816,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     onUpdateRobotPosition(robot) {
         const { map } = robot.device;
@@ -838,7 +838,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     getBatteryState(robot) {
         const { state, battery } = robot.device;
@@ -858,7 +858,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     getStatusState(robot) {
         const { state, mode, error } = robot.device;
@@ -891,7 +891,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     getIntensityState(robot) {
         const { fanSpeed } = robot.device;
@@ -906,7 +906,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
     }
 
     /**
-     * @param {import("@agnoc/core").Robot} robot
+     * @param {import("@congatudo/core").Robot} robot
      */
     getWaterUsageState(robot) {
         const { waterLevel } = robot.device;

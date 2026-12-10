@@ -1,7 +1,7 @@
 const ManualControlCapability = require("../../../core/capabilities/ManualControlCapability");
 const { FORWARD, BACKWARD, ROTATE_CLOCKWISE, ROTATE_COUNTERCLOCKWISE } =
   ManualControlCapability.MOVEMENT_COMMAND_TYPE;
-const { MANUAL_MODE } = require("@agnoc/core");
+const { MANUAL_MODE } = require("@congatudo/core");
 
 const COMMAND_MAP = {
     [FORWARD]: MANUAL_MODE.forward,

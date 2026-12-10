@@ -1,5 +1,5 @@
 const Quirk = require("../../core/Quirk");
-const { DeviceVoice } = require("@agnoc/core");
+const { DeviceVoice } = require("@congatudo/core");
 
 class CecotecQuirkFactory {
     /**

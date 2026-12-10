@@ -3,11 +3,11 @@ const Configuration = require("../../../../lib/Configuration");
 const should = require("should");
 const sinon = require("sinon");
 const ValetudoEventStore = require("../../../../lib/ValetudoEventStore");
-const { DeviceError } = require("@agnoc/core/lib/value-objects/device-error.value-object");
-const { DeviceMap, Pixel, Coordinate, CloudServer, DeviceMode, DeviceState } = require("@agnoc/core");
-const { ID } = require("@agnoc/core/lib/value-objects/id.value-object");
+const { DeviceError } = require("@congatudo/core/lib/value-objects/device-error.value-object");
+const { DeviceMap, Pixel, Coordinate, CloudServer, DeviceMode, DeviceState } = require("@congatudo/core");
+const { ID } = require("@congatudo/core/lib/value-objects/id.value-object");
 const { StatusStateAttribute } = require("../../../../lib/entities/state/attributes");
-const { Zone } = require("@agnoc/core/lib/entities/zone.entity");
+const { Zone } = require("@congatudo/core/lib/entities/zone.entity");
 
 describe("CecotecCongaRobot", function () {
     beforeEach(function () {
