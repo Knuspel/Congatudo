@@ -14,10 +14,12 @@ const binaries = {
     "valetudo-armv7": "./build/armv7/valetudo",
     "valetudo-armv7-lowmem": "./build/armv7/valetudo-lowmem",
     "valetudo-aarch64": "./build/aarch64/valetudo",
+    "valetudo-amd64": "./build/amd64/valetudo",
 
     "valetudo-armv7.upx": "./build/armv7/valetudo.upx",
     "valetudo-armv7-lowmem.upx": "./build/armv7/valetudo-lowmem.upx",
     "valetudo-aarch64.upx": "./build/aarch64/valetudo.upx",
+    "valetudo-amd64.upx": "./build/amd64/valetudo.upx",
 }
 
 Object.values(binaries).forEach((path, i) => {
