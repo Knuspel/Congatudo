@@ -94,6 +94,25 @@ class LiveMap extends Map<LiveMapProps, LiveMapState> {
 
         const {x, y} = this.relativeCoordinatesToCanvas(evt.x0, evt.y0);
         const tappedPointInMapSpace = this.ctxWrapper.mapPointToCurrentTransform(x, y);
+        const currentTransform = this.ctxWrapper.getTransform();
+        const tappedPointInScreenSpace = new DOMPoint(tappedPointInMapSpace.x, tappedPointInMapSpace.y).matrixTransform(currentTransform);
+
+        if (this.state.mode === "segments") {
+            const tappedSegmentLabel = (this.structureManager.getMapStructures().filter(s => {
+                return s.type === SegmentLabelMapStructure.TYPE;
+            }) as Array<SegmentLabelMapStructure>).find(l => {
+                return l.isPointInsideIcon(tappedPointInScreenSpace, currentTransform);
+            });
+
+            if (tappedSegmentLabel) {
+                tappedSegmentLabel.onTap();
+
+                this.updateState();
+                this.redrawLayers();
+
+                return true;
+            }
+        }
 
         switch (this.state.mode) {
             case "segments": {

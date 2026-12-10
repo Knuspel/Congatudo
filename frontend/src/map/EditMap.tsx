@@ -292,14 +292,35 @@ class EditMap extends Map<EditMapProps, EditMapState> {
             ) {
                 const {x, y} = this.relativeCoordinatesToCanvas(evt.x0, evt.y0);
                 const tappedPointInMapSpace = this.ctxWrapper.mapPointToCurrentTransform(x, y);
+                const currentTransform = this.ctxWrapper.getTransform();
+                const tappedPointInScreenSpace = new DOMPoint(tappedPointInMapSpace.x, tappedPointInMapSpace.y).matrixTransform(currentTransform);
+
+                const segmentLabels = this.structureManager.getMapStructures().filter(s => {
+                    return s.type === SegmentLabelMapStructure.TYPE;
+                }) as Array<SegmentLabelMapStructure>;
+
+                const tappedSegmentLabel = segmentLabels.find(l => {
+                    return l.isPointInsideIcon(tappedPointInScreenSpace, currentTransform);
+                });
+
+                if (
+                    tappedSegmentLabel &&
+                    (
+                        this.state.selectedSegmentIds.length < 2 ||
+                        this.state.selectedSegmentIds.includes(tappedSegmentLabel.id)
+                    )
+                ) {
+                    tappedSegmentLabel.onTap();
+
+                    this.updateState();
+                    this.redrawLayers();
+
+                    return true;
+                }
 
                 const intersectingSegmentId = this.mapLayerManager.getIntersectingSegment(tappedPointInMapSpace.x, tappedPointInMapSpace.y);
 
                 if (intersectingSegmentId) {
-                    const segmentLabels = this.structureManager.getMapStructures().filter(s => {
-                        return s.type === SegmentLabelMapStructure.TYPE;
-                    }) as Array<SegmentLabelMapStructure>;
-
                     const matchedSegmentLabel = segmentLabels.find(l => {
                         return l.id === intersectingSegmentId;
                     });

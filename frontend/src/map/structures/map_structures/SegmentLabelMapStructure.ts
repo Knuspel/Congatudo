@@ -2,7 +2,8 @@ import MapStructure from "./MapStructure";
 import segmentIconSVG from "../icons/segment.svg";
 import segmentSelectedIconSVG from "../icons/segment_selected.svg";
 import {Canvas2DContextTrackingWrapper} from "../../utils/Canvas2DContextTrackingWrapper";
-import {considerHiDPI} from "../../utils/helpers";
+import {considerHiDPI, isInsideBox} from "../../utils/helpers";
+import {PointCoordinates} from "../../utils/types";
 
 const img = new Image();
 img.src = segmentIconSVG;
@@ -187,6 +188,22 @@ class SegmentLabelMapStructure extends MapStructure {
 
             ctxWrapper.restore();
         }
+    }
+
+    isPointInsideIcon(tappedPoint: PointCoordinates, transformationMatrixToScreenSpace: DOMMatrixInit): boolean {
+        const p0 = new DOMPoint(this.x0, this.y0).matrixTransform(transformationMatrixToScreenSpace);
+        const padding = considerHiDPI(2);
+
+        return isInsideBox(tappedPoint, {
+            topLeftBound: {
+                x: p0.x - this.scaledIconSize.width / 2 - padding,
+                y: p0.y - ((this.scaledIconSize.height / 3) * 2) - padding
+            },
+            bottomRightBound: {
+                x: p0.x + this.scaledIconSize.width / 2 + padding,
+                y: p0.y + this.scaledIconSize.height / 3 + padding
+            }
+        });
     }
 
     onTap() {
