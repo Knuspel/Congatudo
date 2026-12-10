@@ -39,6 +39,7 @@ import {
     useRobotInformationQuery,
     useValetudoVersionQuery,
     useWifiConfigurationMutation,
+    useWifiConfigurationPropertiesQuery,
     useWifiScanQuery,
 } from "./api";
 import {LoadingButton} from "@mui/lab";
@@ -193,7 +194,23 @@ const WifiScan: React.FunctionComponent<{
 
 
 const ProvisioningPage = (): React.ReactElement => {
-    const [wifiScanSupported] = useCapabilitiesSupported(Capability.WifiScan);
+    const [
+        wifiScanSupported,
+        wifiConfigurationSupported
+    ] = useCapabilitiesSupported(
+        Capability.WifiScan,
+        Capability.WifiConfiguration
+    );
+    const {
+        data: wifiProperties,
+        isPending: wifiPropertiesPending,
+        isError: wifiPropertiesError
+    } = useWifiConfigurationPropertiesQuery({
+        enabled: wifiConfigurationSupported
+    });
+    const canProvisionWifi =
+        wifiConfigurationSupported &&
+        wifiProperties?.provisionedReconfigurationSupported === true;
     const {
         data: robotInformation,
         isPending: robotInformationPending,
@@ -294,7 +311,7 @@ const ProvisioningPage = (): React.ReactElement => {
                 <Divider/>
 
                 {
-                    wifiScanSupported &&
+                    wifiScanSupported && canProvisionWifi &&
                     <>
                         <WifiScan
                             onSelect={(ssid) => {
@@ -306,7 +323,33 @@ const ProvisioningPage = (): React.ReactElement => {
                     </>
                 }
 
-                <Grid item container sx={{padding: "1rem"}} direction="column">
+                {
+                    wifiConfigurationSupported && wifiPropertiesPending &&
+                    <Box px={2} pb={2}>
+                        <Skeleton height={"4rem"}/>
+                    </Box>
+                }
+
+                {
+                    wifiPropertiesError &&
+                    <Box px={2} pb={2}>
+                        <Typography color="error">
+                            Error loading Wi-Fi capabilities
+                        </Typography>
+                    </Box>
+                }
+
+                {
+                    wifiConfigurationSupported && !wifiPropertiesPending && !wifiPropertiesError && !canProvisionWifi &&
+                    <Box px={2} pb={2}>
+                        <Typography color="textSecondary">
+                            This robot does not support changing its Wi-Fi configuration from Congatudo.
+                            Please use the robot&apos;s companion app or the agnoc CLI instead.
+                        </Typography>
+                    </Box>
+                }
+
+                {canProvisionWifi && <Grid item container sx={{padding: "1rem"}} direction="column">
                     <Grid item sx={{paddingLeft: "1rem", paddingRight: "1rem"}}>
                         <TextField
                             label="SSID/Wi-Fi name"
@@ -371,7 +414,7 @@ const ProvisioningPage = (): React.ReactElement => {
                         </LoadingButton>
                     </Grid>
 
-                </Grid>
+                </Grid>}
             </Paper>
 
             <Dialog open={successDialogOpen}>

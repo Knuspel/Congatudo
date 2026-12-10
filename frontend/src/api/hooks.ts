@@ -1122,12 +1122,13 @@ export const useWifiStatusQuery = () => {
     });
 };
 
-export const useWifiConfigurationPropertiesQuery = () => {
+export const useWifiConfigurationPropertiesQuery = (options?: {enabled?: boolean}) => {
     return useQuery({
         queryKey: [QueryKey.WifiConfigurationProperties],
         queryFn: fetchWifiConfigurationProperties,
 
-        staleTime: Infinity
+        staleTime: Infinity,
+        enabled: options?.enabled ?? true,
     });
 };
 
