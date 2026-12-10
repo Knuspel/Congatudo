@@ -1,3 +1,4 @@
+const Logger = require("../../../Logger");
 const MapSegmentationCapability = require("../../../core/capabilities/MapSegmentationCapability");
 
 /**
@@ -9,9 +10,10 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
      *
      *
      * @param {Array<import("../../../entities/core/ValetudoMapSegment")>} segments
+     * @param {{iterations?: number}} [options]
      * @returns {Promise<void>}
      */
-    async executeSegmentAction(segments) {
+    async executeSegmentAction(segments, options = {}) {
         if (!this.robot.robot) {
             throw new Error("There is no robot connected to server");
         }
@@ -29,7 +31,60 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
             return segmentIds.includes(room.id.toString());
         });
 
-        await this.robot.robot.cleanRooms(rooms);
+        const iterations = Math.max(1, Math.min(2, Number(options.iterations) || 1));
+        const previousRepeatClean = Boolean(this.robot.robot.device.config?.isRepeatCleanEnabled);
+
+        if (iterations > 1) {
+            await this._setNativeRepeatClean(true);
+        }
+
+        try {
+            await this.robot.robot.cleanRooms(rooms);
+        } finally {
+            if (iterations > 1) {
+                /*
+                    The firmware snapshots clean preferences when starting the task.
+                    Restore the user's previous setting immediately afterwards.
+                 */
+                try {
+                    await this._setNativeRepeatClean(previousRepeatClean);
+                } catch (e) {
+                    Logger.warn("Failed to restore repeatClean after segment start", e);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param {boolean} enabled
+     * @returns {Promise<void>}
+     * @private
+     */
+    async _setNativeRepeatClean(enabled) {
+        if (typeof this.robot.robot.sendRecv !== "function") {
+            throw new Error("Segment iterations require native repeatClean support");
+        }
+
+        await this.robot.robot.sendRecv(
+            "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
+            "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
+            {
+                repeatClean: Boolean(enabled),
+            }
+        );
+    }
+
+    /**
+     * @returns {import("../../../core/capabilities/MapSegmentationCapability").MapSegmentationCapabilityProperties}
+     */
+    getProperties() {
+        return {
+            iterationCount: {
+                min: 1,
+                max: 2,
+            },
+            customOrderSupport: false,
+        };
     }
 }
 

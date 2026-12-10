@@ -41,7 +41,29 @@ module.exports = class CecotecZoneCleaningCapability extends ZoneCleaningCapabil
                 ]);
         });
 
-        await this.robot.robot.cleanAreas(areas);
+        const iterations = Math.max(1, Math.min(2, Number(options.iterations) || 1));
+        const repeatedAreas = [];
+
+        areas.forEach(area => {
+            for (let i = 0; i < iterations; i++) {
+                repeatedAreas.push(area);
+            }
+        });
+
+        try {
+            await this.robot.robot.cleanAreas(repeatedAreas);
+        } catch (e) {
+            /*
+                Some Conga firmwares occasionally miss the zone-mode transition when the robot
+                was in mode "none" before. A single retry has proven reliable on real hardware.
+             */
+            if (e instanceof Error && e.message.includes("Unable to change robot mode to zone")) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                await this.robot.robot.cleanAreas(repeatedAreas);
+            } else {
+                throw e;
+            }
+        }
     }
 
     /**
