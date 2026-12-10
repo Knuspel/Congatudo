@@ -1,17 +1,22 @@
 const CecotecBasicControlCapability = require("../../../../../lib/robots/cecotec/capabilities/CecotecBasicControlCapability");
+const Logger = require("../../../../../lib/Logger");
+const should = require("should");
 const sinon = require("sinon");
 const { DeviceMode } = require("@congatudo/core");
-require("should");
 
 describe("CecotecBasicControlCapability", function () {
     const createCapability = function (options = {}) {
         const sendRecv = sinon.stub().resolves();
         const updateMap = sinon.stub().resolves();
+        const supports = sinon.stub().returns(options.mapPlans !== false);
 
         const agnocRobot = {
             device: {
                 mode: options.mode === undefined ? undefined : { value: options.mode },
                 map: options.map,
+                system: {
+                    supports: supports,
+                },
             },
             sendRecv: sendRecv,
             updateMap: updateMap,
@@ -25,6 +30,7 @@ describe("CecotecBasicControlCapability", function () {
             }),
             sendRecv: sendRecv,
             updateMap: updateMap,
+            supports: supports,
         };
     };
 
@@ -142,5 +148,39 @@ describe("CecotecBasicControlCapability", function () {
         await capability.stop();
 
         updateMap.called.should.be.false();
+    });
+
+    it("Should not refresh the map if the robot does not support map plans", async function () {
+        const { capability, updateMap } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+            mapPlans: false,
+        });
+
+        await capability.stop();
+
+        updateMap.called.should.be.false();
+    });
+
+    it("Should not fail the stop if the map refresh fails", async function () {
+        const { capability, updateMap } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+        });
+        const warn = sinon.stub(Logger, "warn");
+        updateMap.rejects(new Error("map refresh timeout"));
+        let error;
+
+        try {
+            await capability.stop();
+        } catch (e) {
+            error = e;
+        } finally {
+            warn.restore();
+        }
+
+        should.not.exist(error);
+        updateMap.calledOnce.should.be.true();
+        warn.calledOnce.should.be.true();
     });
 });

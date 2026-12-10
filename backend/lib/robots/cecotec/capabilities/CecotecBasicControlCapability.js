@@ -1,5 +1,6 @@
 const BasicControlCapability = require("../../../core/capabilities/BasicControlCapability");
-const { DeviceMode } = require("@congatudo/core");
+const Logger = require("../../../Logger");
+const { DEVICE_CAPABILITY, DeviceMode } = require("@congatudo/core");
 
 const CTRL_VALUE = {
     STOP: 0,
@@ -57,8 +58,16 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             The old implementation also rewrote the cleaning plan with all rooms enabled here.
             That made a stop permanently discard the selected rooms/plan, so we only refresh the map now.
          */
-        if (map) {
-            await robot.updateMap();
+        if (
+            map &&
+            robot.device.system?.supports(DEVICE_CAPABILITY.MAP_PLANS)
+        ) {
+            try {
+                await robot.updateMap();
+            } catch (e) {
+                // The stop itself succeeded. A failed map refresh should not turn it into an API error.
+                Logger.warn("Error while refreshing map after stop", e);
+            }
         }
     }
 
