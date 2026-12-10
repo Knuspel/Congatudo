@@ -72,12 +72,30 @@ class CecotecQuirkFactory {
                     throw new Error("There is no robot connected to server");
                 }
 
+                const config = this.robot.robot.device.config;
+                const payload = {
+                    [options.requestKey]: enabled,
+                };
+
+                if (config) {
+                    /*
+                        Some firmwares treat omitted clean-preference fields as "reset to default".
+                        Send the full current preference set so changing one quirk cannot alter another.
+                     */
+                    Object.assign(payload, {
+                        ecoMode: config.isEcoModeEnabled,
+                        repeatClean: config.isRepeatCleanEnabled,
+                        cleanBroken: config.isBrokenCleanEnabled,
+                        carpetTurbo: config.isCarpetModeEnabled,
+                        historyMap: config.isHistoryMapEnabled,
+                    });
+                    payload[options.requestKey] = enabled;
+                }
+
                 await this.robot.robot.sendRecv(
                     "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
                     "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-                    {
-                        [options.requestKey]: enabled,
-                    }
+                    payload
                 );
 
                 this.updateConfig({

@@ -9,6 +9,8 @@ describe("CecotecQuirkFactory", function () {
             isEcoModeEnabled: false,
             isRepeatCleanEnabled: false,
             isBrokenCleanEnabled: false,
+            isCarpetModeEnabled: false,
+            isHistoryMapEnabled: false,
             voice: {
                 isEnabled: true,
                 volume: 42,
@@ -73,11 +75,16 @@ describe("CecotecQuirkFactory", function () {
 
         await factory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.ECO_MODE).setter("on");
 
-        agnocRobot.sendRecv.calledOnceWith(
-            "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
-            "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-            { ecoMode: true }
-        ).should.be.true();
+        agnocRobot.sendRecv.calledOnce.should.be.true();
+        agnocRobot.sendRecv.firstCall.args[0].should.equal("USER_SET_DEVICE_CLEANPREFERENCE_REQ");
+        agnocRobot.sendRecv.firstCall.args[1].should.equal("USER_SET_DEVICE_CLEANPREFERENCE_RSP");
+        agnocRobot.sendRecv.firstCall.args[2].should.deepEqual({
+            ecoMode: true,
+            repeatClean: false,
+            cleanBroken: false,
+            carpetTurbo: false,
+            historyMap: false,
+        });
 
         agnocRobot.device.updateConfig.calledOnce.should.be.true();
         agnocRobot.device.updateConfig.firstCall.args[0].isEcoModeEnabled.should.be.true();
@@ -88,11 +95,14 @@ describe("CecotecQuirkFactory", function () {
 
         await factory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.REPEAT_CLEAN).setter("off");
 
-        agnocRobot.sendRecv.calledOnceWith(
-            "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
-            "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-            { repeatClean: false }
-        ).should.be.true();
+        agnocRobot.sendRecv.calledOnce.should.be.true();
+        agnocRobot.sendRecv.firstCall.args[2].should.deepEqual({
+            ecoMode: false,
+            repeatClean: false,
+            cleanBroken: false,
+            carpetTurbo: false,
+            historyMap: false,
+        });
     });
 
     it("Should send the correct payload for clean broken areas", async function () {
@@ -100,11 +110,14 @@ describe("CecotecQuirkFactory", function () {
 
         await factory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.CLEAN_BROKEN).setter("on");
 
-        agnocRobot.sendRecv.calledOnceWith(
-            "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
-            "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-            { cleanBroken: true }
-        ).should.be.true();
+        agnocRobot.sendRecv.calledOnce.should.be.true();
+        agnocRobot.sendRecv.firstCall.args[2].should.deepEqual({
+            ecoMode: false,
+            repeatClean: false,
+            cleanBroken: true,
+            carpetTurbo: false,
+            historyMap: false,
+        });
     });
 
     it("Should toggle voice while preserving the configured volume", async function () {
