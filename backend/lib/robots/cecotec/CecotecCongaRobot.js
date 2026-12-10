@@ -576,6 +576,56 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
         return map;
     }
 
+    /**
+     * Find a floor pixel that is not yet owned by another segment. The median
+     * of an outline can land on the outline itself or in an obstacle, which
+     * leaves the room hollow and therefore unselectable.
+     *
+     * @param {any[]} fullMap
+     * @param {import("../../../lib/entities/map/MapLayer")} layer
+     * @param {number} medianX
+     * @param {number} medianY
+     */
+    findFillSeed(fullMap, layer, medianX, medianY) {
+        const candidates = [
+            {x: medianX, y: medianY},
+            {x: layer.dimensions.x.mid, y: layer.dimensions.y.mid},
+            {x: layer.dimensions.x.avg, y: layer.dimensions.y.avg},
+        ];
+
+        for (const candidate of candidates) {
+            if (fullMap[candidate.x]?.[candidate.y] === 255) {
+                return candidate;
+            }
+        }
+
+        const centerX = layer.dimensions.x.mid;
+        const centerY = layer.dimensions.y.mid;
+        const maxRadius = Math.max(
+            layer.dimensions.x.max - layer.dimensions.x.min,
+            layer.dimensions.y.max - layer.dimensions.y.min
+        );
+
+        for (let radius = 1; radius <= maxRadius; radius++) {
+            for (let dx = -radius; dx <= radius; dx++) {
+                for (let dy = -radius; dy <= radius; dy++) {
+                    if (Math.abs(dx) !== radius && Math.abs(dy) !== radius) {
+                        continue;
+                    }
+
+                    const x = centerX + dx;
+                    const y = centerY + dy;
+
+                    if (fullMap[x]?.[y] === 255) {
+                        return {x: x, y: y};
+                    }
+                }
+            }
+        }
+
+        return {x: medianX, y: medianY};
+    }
+
     // fill recursive
     /**
      * @param {number} x
@@ -715,8 +765,9 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
 
                 let middleX = Math.round(this.median(x));
                 let middleY = Math.round(this.median(y));
+                const seed = this.findFillSeed(fullMap, s, middleX, middleY);
 
-                this.boundaryFill8(middleX, middleY, fullMap, s);
+                this.boundaryFill8(seed.x, seed.y, fullMap, s);
             });
         }
 

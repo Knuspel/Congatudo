@@ -226,8 +226,7 @@ describe("CecotecCongaRobot", function () {
     });
 
     describe("getSegmentEntities", function () {
-        it("Should keep all pixels of a filled segment after RLE compression", function () {
-            const conga = newConga();
+        const createTestMap = function () {
             const offset = 30;
             const roomPixels = [];
 
@@ -275,7 +274,13 @@ describe("CecotecCongaRobot", function () {
                 fullMap[15][y] = 1;
             }
 
-            const layer = conga.getSegmentEntities(map, fullMap)[0];
+            return {
+                map: map,
+                fullMap: fullMap,
+            };
+        };
+
+        const decodeLayer = function (layer) {
             const decoded = new Set();
 
             for (let i = 0; i < layer.compressedPixels.length; i = i + 3) {
@@ -288,8 +293,39 @@ describe("CecotecCongaRobot", function () {
                 }
             }
 
+            return decoded;
+        };
+
+        it("Should keep all pixels of a filled segment after RLE compression", function () {
+            const conga = newConga();
+            const {map, fullMap} = createTestMap();
+            const layer = conga.getSegmentEntities(map, fullMap)[0];
+            const decoded = decodeLayer(layer);
+
             for (let x = 5; x <= 14; x++) {
                 for (let y = 5; y <= 14; y++) {
+                    decoded.has(`${x},${y}`).should.be.true();
+                }
+            }
+        });
+
+        it("Should fill a segment when its median seed is not on floor", function () {
+            const conga = newConga();
+            const {map, fullMap} = createTestMap();
+
+            // Median of the outline is (10,10). Block that pixel so the regular
+            // fill seed fails and the fallback seed search has to find floor.
+            fullMap[10][10] = 0;
+
+            const layer = conga.getSegmentEntities(map, fullMap)[0];
+            const decoded = decodeLayer(layer);
+
+            for (let x = 5; x <= 14; x++) {
+                for (let y = 5; y <= 14; y++) {
+                    if (x === 10 && y === 10) {
+                        continue;
+                    }
+
                     decoded.has(`${x},${y}`).should.be.true();
                 }
             }
