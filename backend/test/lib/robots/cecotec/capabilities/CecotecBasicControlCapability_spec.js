@@ -26,12 +26,16 @@ describe("CecotecBasicControlCapability", function () {
             pause: pause,
         };
 
+        const congatudoRobot = {
+            robot: agnocRobot,
+            edgeCleaningActive: options.edgeCleaningActive === true,
+        };
+
         return {
             capability: new CecotecBasicControlCapability({
-                robot: {
-                    robot: agnocRobot,
-                },
+                robot: congatudoRobot,
             }),
+            congatudoRobot: congatudoRobot,
             sendRecv: sendRecv,
             updateMap: updateMap,
             supports: supports,
@@ -191,7 +195,7 @@ describe("CecotecBasicControlCapability", function () {
     });
 
     it("Should stop edge cleaning with the border-clean command", async function () {
-        const { capability, sendRecv } = createCapability({
+        const { capability, sendRecv, congatudoRobot } = createCapability({
             mode: DeviceMode.VALUE.EDGE,
             map: { id: { value: 1 } },
         });
@@ -204,11 +208,30 @@ describe("CecotecBasicControlCapability", function () {
             { ctrlValue: 0 }
         ).should.be.true();
         sendRecv.calledWith("DEVICE_AUTO_CLEAN_REQ").should.be.false();
+        congatudoRobot.edgeCleaningActive.should.be.false();
+    });
+
+    it("Should stop edge cleaning before the firmware mode update arrives", async function () {
+        const { capability, sendRecv, congatudoRobot } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+            edgeCleaningActive: true,
+        });
+
+        await capability.stop();
+
+        sendRecv.calledWith(
+            "DEVICE_BORDER_CLEAN_REQ",
+            "DEVICE_BORDER_CLEAN_RSP",
+            { ctrlValue: 0 }
+        ).should.be.true();
+        congatudoRobot.edgeCleaningActive.should.be.false();
     });
 
     it("Should pause edge cleaning with the border-clean command", async function () {
-        const { capability, sendRecv, pause } = createCapability({
+        const { capability, sendRecv, pause, congatudoRobot } = createCapability({
             mode: DeviceMode.VALUE.EDGE,
+            edgeCleaningActive: true,
         });
 
         await capability.pause();
@@ -219,11 +242,13 @@ describe("CecotecBasicControlCapability", function () {
             { ctrlValue: 2 }
         ).should.be.true();
         pause.called.should.be.false();
+        congatudoRobot.edgeCleaningActive.should.be.true();
     });
 
     it("Should resume edge cleaning with the border-clean command", async function () {
-        const { capability, sendRecv, start } = createCapability({
+        const { capability, sendRecv, start, congatudoRobot } = createCapability({
             mode: DeviceMode.VALUE.EDGE,
+            edgeCleaningActive: true,
         });
 
         await capability.start();
@@ -234,6 +259,7 @@ describe("CecotecBasicControlCapability", function () {
             { ctrlValue: 1 }
         ).should.be.true();
         start.called.should.be.false();
+        congatudoRobot.edgeCleaningActive.should.be.true();
     });
 
     it("Should still use the normal start path outside edge mode", async function () {

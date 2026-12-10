@@ -117,6 +117,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
         super(options);
 
         this.pathPoints = [];
+        this.edgeCleaningActive = false;
         this.server = new CloudServer();
         this.emitStateUpdated = throttle(this.emitStateUpdated.bind(this));
         this.emitStateAttributesUpdated = throttle(

@@ -17,13 +17,18 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             throw new Error("There is no robot connected to server");
         }
 
-        if (this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE) {
+        if (
+            this.robot.edgeCleaningActive ||
+            this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE
+        ) {
             await this.robot.robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
                 ctrlValue: CTRL_VALUE.START,
             });
+            this.robot.edgeCleaningActive = true;
             return;
         }
 
+        this.robot.edgeCleaningActive = false;
         await this.robot.robot.start();
     }
 
@@ -40,7 +45,7 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             Use the mode-specific stop command where available.
             The generic auto-clean stop does not stop zone, mop or spot tasks reliably.
          */
-        if (mode === DeviceMode.VALUE.EDGE) {
+        if (mode === DeviceMode.VALUE.EDGE || this.robot.edgeCleaningActive) {
             await robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
                 ctrlValue: CTRL_VALUE.STOP,
             });
@@ -71,6 +76,8 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             The old implementation also rewrote the cleaning plan with all rooms enabled here.
             That made a stop permanently discard the selected rooms/plan, so we only refresh the map now.
          */
+        this.robot.edgeCleaningActive = false;
+
         if (
             map &&
             robot.device.system?.supports(DEVICE_CAPABILITY.MAP_PLANS)
@@ -89,7 +96,10 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             throw new Error("There is no robot connected to server");
         }
 
-        if (this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE) {
+        if (
+            this.robot.edgeCleaningActive ||
+            this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE
+        ) {
             await this.robot.robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
                 ctrlValue: CTRL_VALUE.PAUSE,
             });

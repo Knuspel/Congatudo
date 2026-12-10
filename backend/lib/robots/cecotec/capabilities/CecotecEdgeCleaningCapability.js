@@ -16,6 +16,9 @@ module.exports = class CecotecEdgeCleaningCapability extends EdgeCleaningCapabil
         }
 
         await this.robot.robot.cleanEdgesDirect();
+
+        // The firmware mode update can lag behind the start acknowledgement.
+        this.robot.edgeCleaningActive = true;
     }
 
     getProperties() {
