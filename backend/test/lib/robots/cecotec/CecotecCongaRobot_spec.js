@@ -6,6 +6,7 @@ const ValetudoEventStore = require("../../../../lib/ValetudoEventStore");
 const { DeviceError } = require("@congatudo/core/lib/value-objects/device-error.value-object");
 const { DeviceMap, Pixel, Coordinate, CloudServer, DeviceMode, DeviceState } = require("@congatudo/core");
 const { ID } = require("@congatudo/core/lib/value-objects/id.value-object");
+const { Room } = require("@congatudo/core/lib/entities/room.entity");
 const { StatusStateAttribute } = require("../../../../lib/entities/state/attributes");
 const { Zone } = require("@congatudo/core/lib/entities/zone.entity");
 
@@ -221,6 +222,77 @@ describe("CecotecCongaRobot", function () {
             status.flag.should.equal(StatusStateAttribute.FLAG.NONE);
 
             done();
+        });
+    });
+
+    describe("getSegmentEntities", function () {
+        it("Should keep all pixels of a filled segment after RLE compression", function () {
+            const conga = newConga();
+            const offset = 30;
+            const roomPixels = [];
+
+            // 10x10 room outline at (5,5)..(14,14)
+            for (let x = 5; x <= 14; x++) {
+                roomPixels.push(new Pixel({x: x, y: offset - 5}));
+                roomPixels.push(new Pixel({x: x, y: offset - 14}));
+            }
+            for (let y = 5; y <= 14; y++) {
+                roomPixels.push(new Pixel({x: 5, y: offset - y}));
+                roomPixels.push(new Pixel({x: 14, y: offset - y}));
+            }
+
+            const room = new Room({
+                id: ID.generate(),
+                name: "Room",
+                isEnabled: true,
+                center: new Coordinate({x: 10, y: 10}),
+                pixels: roomPixels,
+            });
+            const map = new DeviceMap({
+                id: ID.generate(),
+                size: new Pixel({x: 30, y: 30}),
+                min: new Coordinate({x: 0, y: 0}),
+                max: new Coordinate({x: 30, y: 30}),
+                grid: [],
+                rooms: [room],
+                restrictedZones: [],
+            });
+
+            const fullMap = [];
+            for (let x = 0; x < 30; x++) {
+                fullMap[x] = [];
+                for (let y = 0; y < 30; y++) {
+                    fullMap[x][y] = 255;
+                }
+            }
+            // Keep the boundary fill inside the room outline
+            for (let x = 4; x <= 15; x++) {
+                fullMap[x][4] = 1;
+                fullMap[x][15] = 1;
+            }
+            for (let y = 4; y <= 15; y++) {
+                fullMap[4][y] = 1;
+                fullMap[15][y] = 1;
+            }
+
+            const layer = conga.getSegmentEntities(map, fullMap)[0];
+            const decoded = new Set();
+
+            for (let i = 0; i < layer.compressedPixels.length; i = i + 3) {
+                const xStart = layer.compressedPixels[i];
+                const y = layer.compressedPixels[i + 1];
+                const count = layer.compressedPixels[i + 2];
+
+                for (let x = xStart; x < xStart + count; x++) {
+                    decoded.add(`${x},${y}`);
+                }
+            }
+
+            for (let x = 5; x <= 14; x++) {
+                for (let y = 5; y <= 14; y++) {
+                    decoded.has(`${x},${y}`).should.be.true();
+                }
+            }
         });
     });
 });

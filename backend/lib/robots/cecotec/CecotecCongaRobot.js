@@ -587,7 +587,12 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
         let maxX = fullMap.length;
         let maxY = fullMap[0].length;
         let pixels = [];
-        fullMap[x][y] = layer.metaData.segmentId;
+
+        if (fullMap[x][y] !== layer.metaData.segmentId) {
+            fullMap[x][y] = layer.metaData.segmentId;
+            layer.congaPixels.push(x, y);
+        }
+
         pixels.push(x, y);
         while (pixels.length !== 0) {
             x = pixels.shift();
@@ -715,9 +720,24 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
             });
         }
 
-        // compress congaPixels 
+        // compress congaPixels
+        // compressPixels assumes pixels sorted by y and then x. boundaryFill8
+        // appends pixels in BFS order, so sort them first to avoid corrupting
+        // the RLE data (which loses map pixels and breaks segment hit-testing).
         r.forEach(s => {
-            s.compressPixels(s.congaPixels);
+            const pixels = [];
+
+            for (let i = 0; i < s.congaPixels.length; i = i + 2) {
+                pixels.push([s.congaPixels[i], s.congaPixels[i + 1]]);
+            }
+
+            pixels.sort((a, b) => {
+                return a[1] === b[1] ? a[0] - b[0] : a[1] - b[1];
+            });
+
+            const sortedPixels = pixels.flat();
+
+            s.compressPixels(sortedPixels);
         });
 
         return r;
