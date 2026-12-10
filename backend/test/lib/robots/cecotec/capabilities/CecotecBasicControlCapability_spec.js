@@ -8,6 +8,8 @@ describe("CecotecBasicControlCapability", function () {
     const createCapability = function (options = {}) {
         const sendRecv = sinon.stub().resolves();
         const updateMap = sinon.stub().resolves();
+        const start = sinon.stub().resolves();
+        const pause = sinon.stub().resolves();
         const supports = sinon.stub().returns(options.mapPlans !== false);
 
         const agnocRobot = {
@@ -20,6 +22,8 @@ describe("CecotecBasicControlCapability", function () {
             },
             sendRecv: sendRecv,
             updateMap: updateMap,
+            start: start,
+            pause: pause,
         };
 
         return {
@@ -31,6 +35,8 @@ describe("CecotecBasicControlCapability", function () {
             sendRecv: sendRecv,
             updateMap: updateMap,
             supports: supports,
+            start: start,
+            pause: pause,
         };
     };
 
@@ -182,5 +188,62 @@ describe("CecotecBasicControlCapability", function () {
         should.not.exist(error);
         updateMap.calledOnce.should.be.true();
         warn.calledOnce.should.be.true();
+    });
+
+    it("Should stop edge cleaning with the border-clean command", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.EDGE,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledWith(
+            "DEVICE_BORDER_CLEAN_REQ",
+            "DEVICE_BORDER_CLEAN_RSP",
+            { ctrlValue: 0 }
+        ).should.be.true();
+        sendRecv.calledWith("DEVICE_AUTO_CLEAN_REQ").should.be.false();
+    });
+
+    it("Should pause edge cleaning with the border-clean command", async function () {
+        const { capability, sendRecv, pause } = createCapability({
+            mode: DeviceMode.VALUE.EDGE,
+        });
+
+        await capability.pause();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_BORDER_CLEAN_REQ",
+            "DEVICE_BORDER_CLEAN_RSP",
+            { ctrlValue: 2 }
+        ).should.be.true();
+        pause.called.should.be.false();
+    });
+
+    it("Should resume edge cleaning with the border-clean command", async function () {
+        const { capability, sendRecv, start } = createCapability({
+            mode: DeviceMode.VALUE.EDGE,
+        });
+
+        await capability.start();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_BORDER_CLEAN_REQ",
+            "DEVICE_BORDER_CLEAN_RSP",
+            { ctrlValue: 1 }
+        ).should.be.true();
+        start.called.should.be.false();
+    });
+
+    it("Should still use the normal start path outside edge mode", async function () {
+        const { capability, sendRecv, start } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+        });
+
+        await capability.start();
+
+        start.calledOnce.should.be.true();
+        sendRecv.called.should.be.false();
     });
 });

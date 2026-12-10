@@ -4,6 +4,8 @@ const { DEVICE_CAPABILITY, DeviceMode } = require("@congatudo/core");
 
 const CTRL_VALUE = {
     STOP: 0,
+    START: 1,
+    PAUSE: 2,
 };
 
 /**
@@ -13,6 +15,13 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
     async start() {
         if (!this.robot.robot) {
             throw new Error("There is no robot connected to server");
+        }
+
+        if (this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE) {
+            await this.robot.robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.START,
+            });
+            return;
         }
 
         await this.robot.robot.start();
@@ -31,7 +40,11 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             Use the mode-specific stop command where available.
             The generic auto-clean stop does not stop zone, mop or spot tasks reliably.
          */
-        if (mode === DeviceMode.VALUE.ZONE) {
+        if (mode === DeviceMode.VALUE.EDGE) {
+            await robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.STOP,
+            });
+        } else if (mode === DeviceMode.VALUE.ZONE) {
             await robot.sendRecv("DEVICE_AREA_CLEAN_REQ", "DEVICE_AREA_CLEAN_RSP", {
                 ctrlValue: CTRL_VALUE.STOP,
             });
@@ -74,6 +87,13 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
     async pause() {
         if (!this.robot.robot) {
             throw new Error("There is no robot connected to server");
+        }
+
+        if (this.robot.robot.device.mode?.value === DeviceMode.VALUE.EDGE) {
+            await this.robot.robot.sendRecv("DEVICE_BORDER_CLEAN_REQ", "DEVICE_BORDER_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.PAUSE,
+            });
+            return;
         }
 
         await this.robot.robot.pause();

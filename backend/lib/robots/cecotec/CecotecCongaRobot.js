@@ -34,6 +34,7 @@ const DEVICE_MODE_TO_STATUS_STATE_FLAG = {
     [DeviceMode.VALUE.NONE]: StatusStateAttribute.FLAG.NONE,
     [DeviceMode.VALUE.SPOT]: StatusStateAttribute.FLAG.SPOT,
     [DeviceMode.VALUE.ZONE]: StatusStateAttribute.FLAG.ZONE,
+    [DeviceMode.VALUE.EDGE]: StatusStateAttribute.FLAG.NONE,
 };
 
 /** @type {Set<string>} */
