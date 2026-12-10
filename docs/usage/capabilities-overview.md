@@ -23,6 +23,9 @@ Its methods are:
 - stop
 - home
 
+On Cecotec Conga robots, stop stops the currently active cleanup mode without resetting the
+cleaning plan. Paused cleanups also report whether they are resumable.
+
 ## CarpetModeControlCapability <a id="CarpetModeControlCapability"></a>
 
 This capability enables you to enable or disable the automatic suction power increase when the robot detects that it has driven onto a carpet.
@@ -91,6 +94,9 @@ distinguish them.
 
 This capability enables you to clean detected segments.
 
+Some firmwares support repeating each selected segment multiple times. The iteration count is
+available in the live map's segment actions.
+
 If you're new to Congatudo, you might be referring to Segments as Rooms. It's the same thing.
 I just didn't like the term room, because they don't necessarily have to actually be rooms.
 
@@ -138,13 +144,15 @@ This capability enables you to get the current Wi-Fi connection details (includi
 This capability enables you to scan for nearby Wi-Fi networks. It requires Congatudo to run
 on the robot itself, so it is not available in Docker or Home Assistant installations.
 The first scan can take several seconds; refreshing the result after the scan has finished
-will show the networks.
+will show the networks. Cecotec scans use a 15 second soft timeout and a 30 second hard timeout
+so slow Conga hardware can still return results.
 
 ## ZoneCleaningCapability <a id="ZoneCleaningCapability"></a>
 
 This capability enables you to send your robot to clean one or more (depending on the vendor) zones drawn onto the map.
 
-Some firmwares also support repeating a zone clean multiple times.
+Some firmwares also support repeating a zone clean multiple times; the live map exposes an
+iteration count for this.
 
 ## EdgeCleaningCapability <a id="EdgeCleaningCapability"></a>
 
@@ -157,4 +165,5 @@ Quirks are vendor-specific settings that do not fit into one of the generic capa
 They are exposed as simple toggles or selects and may change between firmware versions.
 
 For Cecotec Conga robots these currently include eco mode, repeat clean, clean-broken areas,
-and voice prompts.
+and voice prompts. Changes send the full preference payload so one setting cannot reset the
+others, and they are rejected while the robot is cleaning.

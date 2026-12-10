@@ -11,6 +11,20 @@ It can be used on phones, tablets as well as your desktop computer.
 
 Based on **[Valetudo](https://valetudo.cloud/)**. Please, consider donating to the **[Valetudo project](https://github.com/sponsors/Hypfer)**.
 
+## Cecotec/Conga feature highlights
+
+This fork tracks Valetudo and adds Cecotec/Conga-specific work:
+
+- Native edge/follow-wall cleaning, including start, pause, resume and stop.
+- Zone and segment cleaning iterations.
+- Plan-preserving stop and resumable pause support.
+- Wi-Fi scanning for embedded installations, with longer timeouts for slow Conga scans.
+- Firmware clean-preference quirks (eco mode, repeat clean, clean broken areas, voice prompts).
+- Segment map fixes for missing room areas and unselectable segments.
+
+See the [capabilities overview](docs/usage/capabilities-overview.md), the
+[releases](https://github.com/Knuspel/Congatudo/releases) and [CREDITS.md](CREDITS.md) for details.
+
 | Brand   | Serie | Models tested and supported                                   |
 |---------|-------|---------------------------------------------------------------|
 | Cecotec | Conga | 3XXX (except for 3890), 4XXX (except for 4690), 5090 and 5490 |
