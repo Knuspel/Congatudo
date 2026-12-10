@@ -1,7 +1,8 @@
 const CecotecQuirkFactory = require("../../../../lib/robots/cecotec/CecotecQuirkFactory");
+const should = require("should");
 const sinon = require("sinon");
 const { DeviceVoice } = require("@congatudo/core");
-require("should");
+const { StatusStateAttribute } = require("../../../../lib/entities/state/attributes");
 
 describe("CecotecQuirkFactory", function () {
     const createConfig = function (overrides = {}) {
@@ -35,10 +36,15 @@ describe("CecotecQuirkFactory", function () {
             setVoice: options.setVoice ?? sinon.stub().resolves(),
         };
 
+        const statusAttribute = options.status ? {value: options.status} : undefined;
+
         return {
             factory: new CecotecQuirkFactory({
                 robot: {
                     robot: agnocRobot,
+                    state: {
+                        getFirstMatchingAttributeByConstructor: sinon.stub().returns(statusAttribute),
+                    },
                 },
             }),
             agnocRobot: agnocRobot,
@@ -151,5 +157,23 @@ describe("CecotecQuirkFactory", function () {
         }
 
         error.should.be.instanceof(Error);
+    });
+
+    it("Should reject clean preference changes while the robot is busy", async function () {
+        const { factory, agnocRobot } = createFactory({
+            config: createConfig(),
+            status: StatusStateAttribute.VALUE.CLEANING,
+        });
+        let error;
+
+        try {
+            await factory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.ECO_MODE).setter("on");
+        } catch (e) {
+            error = e;
+        }
+
+        should.exist(error);
+        error.message.should.containEql("busy");
+        agnocRobot.sendRecv.called.should.be.false();
     });
 });

@@ -1,5 +1,6 @@
 const Quirk = require("../../core/Quirk");
 const { DeviceVoice } = require("@congatudo/core");
+const { StatusStateAttribute } = require("../../entities/state/attributes");
 
 class CecotecQuirkFactory {
     /**
@@ -72,6 +73,8 @@ class CecotecQuirkFactory {
                     throw new Error("There is no robot connected to server");
                 }
 
+                this.assertRobotIsIdle();
+
                 const config = this.robot.robot.device.config;
                 const payload = {
                     [options.requestKey]: enabled,
@@ -132,6 +135,22 @@ class CecotecQuirkFactory {
                 }));
             },
         });
+    }
+
+    assertRobotIsIdle() {
+        const status = this.robot.state.getFirstMatchingAttributeByConstructor(StatusStateAttribute);
+
+        if (
+            status &&
+            ![
+                StatusStateAttribute.VALUE.IDLE,
+                StatusStateAttribute.VALUE.DOCKED,
+                StatusStateAttribute.VALUE.PAUSED,
+                StatusStateAttribute.VALUE.ERROR,
+            ].includes(status.value)
+        ) {
+            throw new Error("Cannot change clean preferences while the robot is busy");
+        }
     }
 
     /**
