@@ -839,7 +839,7 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
      */
     getStatusState(robot) {
         const { state, mode, error } = robot.device;
-        const flag =
+        let flag =
       DEVICE_MODE_TO_STATUS_STATE_FLAG[mode?.value] ||
       StatusStateAttribute.FLAG.NONE;
         const errorValue = error && error.value !== DeviceError.VALUE.NONE ? error.value : undefined;
@@ -851,6 +851,12 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
       hasActionableError || deviceStateIsError ?
           StatusStateAttribute.VALUE.ERROR :
           currentStateValue;
+
+        if (value === StatusStateAttribute.VALUE.PAUSED && flag === StatusStateAttribute.FLAG.NONE) {
+            // A paused auto/mop cleanup can be continued with START, so expose that to UI and MQTT.
+            // Paused zone/spot cleanups keep their more specific flag.
+            flag = StatusStateAttribute.FLAG.RESUMABLE;
+        }
 
         return new StatusStateAttribute({
             value: value,

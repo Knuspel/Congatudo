@@ -142,5 +142,85 @@ describe("CecotecCongaRobot", function () {
 
             done();
         });
+
+        it("Should mark a paused cleanup as resumable", function (done) {
+            const conga = newConga();
+            const status = conga.getStatusState({
+                device: {
+                    error: { value: DeviceError.VALUE.NONE },
+                    mode: { value: DeviceMode.VALUE.NONE },
+                    state: { value: DeviceState.VALUE.PAUSED },
+                },
+            });
+
+            status.value.should.equal(StatusStateAttribute.VALUE.PAUSED);
+            status.flag.should.equal(StatusStateAttribute.FLAG.RESUMABLE);
+
+            done();
+        });
+
+        it("Should mark a paused mop cleanup as resumable", function (done) {
+            const conga = newConga();
+            const status = conga.getStatusState({
+                device: {
+                    error: { value: DeviceError.VALUE.NONE },
+                    mode: { value: DeviceMode.VALUE.MOP },
+                    state: { value: DeviceState.VALUE.PAUSED },
+                },
+            });
+
+            status.value.should.equal(StatusStateAttribute.VALUE.PAUSED);
+            status.flag.should.equal(StatusStateAttribute.FLAG.RESUMABLE);
+
+            done();
+        });
+
+        it("Should not mark a paused zone cleanup as resumable", function (done) {
+            const conga = newConga();
+            const status = conga.getStatusState({
+                device: {
+                    error: { value: DeviceError.VALUE.NONE },
+                    mode: { value: DeviceMode.VALUE.ZONE },
+                    state: { value: DeviceState.VALUE.PAUSED },
+                },
+            });
+
+            status.value.should.equal(StatusStateAttribute.VALUE.PAUSED);
+            status.flag.should.equal(StatusStateAttribute.FLAG.ZONE);
+
+            done();
+        });
+
+        it("Should not mark a running cleanup as resumable", function (done) {
+            const conga = newConga();
+            const status = conga.getStatusState({
+                device: {
+                    error: { value: DeviceError.VALUE.NONE },
+                    mode: { value: DeviceMode.VALUE.NONE },
+                    state: { value: DeviceState.VALUE.CLEANING },
+                },
+            });
+
+            status.value.should.equal(StatusStateAttribute.VALUE.CLEANING);
+            status.flag.should.equal(StatusStateAttribute.FLAG.NONE);
+
+            done();
+        });
+
+        it("Should not mark a paused cleanup with an actionable error as resumable", function (done) {
+            const conga = newConga();
+            const status = conga.getStatusState({
+                device: {
+                    error: { value: DeviceError.VALUE.DUST_BOX_FULL },
+                    mode: { value: DeviceMode.VALUE.NONE },
+                    state: { value: DeviceState.VALUE.PAUSED },
+                },
+            });
+
+            status.value.should.equal(StatusStateAttribute.VALUE.ERROR);
+            status.flag.should.equal(StatusStateAttribute.FLAG.NONE);
+
+            done();
+        });
     });
 });
