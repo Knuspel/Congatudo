@@ -133,6 +133,28 @@ This capability enables you to configure the water output flow for mopping.
 
 This capability enables you to get the current Wi-Fi connection details (including rssi) as well as reconfigure Wi-Fi.
 
+## WifiScanCapability <a id="WifiScanCapability"></a>
+
+This capability enables you to scan for nearby Wi-Fi networks. It requires Congatudo to run
+on the robot itself, so it is not available in Docker or Home Assistant installations.
+The first scan can take several seconds; refreshing the result after the scan has finished
+will show the networks.
+
 ## ZoneCleaningCapability <a id="ZoneCleaningCapability"></a>
 
 This capability enables you to send your robot to clean one or more (depending on the vendor) zones drawn onto the map.
+
+Some firmwares also support repeating a zone clean multiple times.
+
+## EdgeCleaningCapability <a id="EdgeCleaningCapability"></a>
+
+This capability enables whole-house edge/follow-wall cleaning. It is currently implemented
+for Cecotec Conga robots whose firmware supports the corresponding command.
+
+## QuirksCapability <a id="QuirksCapability"></a>
+
+Quirks are vendor-specific settings that do not fit into one of the generic capabilities yet.
+They are exposed as simple toggles or selects and may change between firmware versions.
+
+For Cecotec Conga robots these currently include eco mode, repeat clean, clean-broken areas,
+and voice prompts.
