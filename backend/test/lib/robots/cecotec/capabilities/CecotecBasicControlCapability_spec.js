@@ -1,0 +1,146 @@
+const CecotecBasicControlCapability = require("../../../../../lib/robots/cecotec/capabilities/CecotecBasicControlCapability");
+const sinon = require("sinon");
+const { DeviceMode } = require("@agnoc/core");
+require("should");
+
+describe("CecotecBasicControlCapability", function () {
+    const createCapability = function (options = {}) {
+        const sendRecv = sinon.stub().resolves();
+        const updateMap = sinon.stub().resolves();
+
+        const agnocRobot = {
+            device: {
+                mode: options.mode === undefined ? undefined : { value: options.mode },
+                map: options.map,
+            },
+            sendRecv: sendRecv,
+            updateMap: updateMap,
+        };
+
+        return {
+            capability: new CecotecBasicControlCapability({
+                robot: {
+                    robot: agnocRobot,
+                },
+            }),
+            sendRecv: sendRecv,
+            updateMap: updateMap,
+        };
+    };
+
+    it("Should stop a normal cleanup with the auto-clean command", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_AUTO_CLEAN_REQ",
+            "DEVICE_AUTO_CLEAN_RSP",
+            { ctrlValue: 0, cleanType: 2 }
+        ).should.be.true();
+    });
+
+    it("Should stop a zone cleanup with the area-clean command", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.ZONE,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_AREA_CLEAN_REQ",
+            "DEVICE_AREA_CLEAN_RSP",
+            { ctrlValue: 0 }
+        ).should.be.true();
+    });
+
+    it("Should stop a mop cleanup with the mop-floor-clean command", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.MOP,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_MOP_FLOOR_CLEAN_REQ",
+            "DEVICE_MOP_FLOOR_CLEAN_RSP",
+            { ctrlValue: 0 }
+        ).should.be.true();
+    });
+
+    it("Should stop a spot cleanup via the navigation command", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.SPOT,
+            map: {
+                id: { value: 1234 },
+                currentSpot: { x: 10, y: 20, phi: 30 },
+            },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_MAPID_SET_NAVIGATION_REQ",
+            "DEVICE_MAPID_SET_NAVIGATION_RSP",
+            {
+                mapHeadId: 1234,
+                poseX: 10,
+                poseY: 20,
+                posePhi: 30,
+                ctrlValue: 0,
+            }
+        ).should.be.true();
+    });
+
+    it("Should fall back to the auto-clean stop for spot cleaning without a target", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.SPOT,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledOnceWith(
+            "DEVICE_AUTO_CLEAN_REQ",
+            "DEVICE_AUTO_CLEAN_RSP",
+            { ctrlValue: 0, cleanType: 2 }
+        ).should.be.true();
+    });
+
+    it("Should not rewrite the cleaning plan on stop", async function () {
+        const { capability, sendRecv } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        sendRecv.calledWith("DEVICE_MAPID_SET_PLAN_PARAMS_REQ").should.be.false();
+    });
+
+    it("Should refresh the map after stopping if one is available", async function () {
+        const { capability, updateMap } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+            map: { id: { value: 1 } },
+        });
+
+        await capability.stop();
+
+        updateMap.calledOnce.should.be.true();
+    });
+
+    it("Should not refresh the map if none is available", async function () {
+        const { capability, updateMap } = createCapability({
+            mode: DeviceMode.VALUE.NONE,
+        });
+
+        await capability.stop();
+
+        updateMap.called.should.be.false();
+    });
+});

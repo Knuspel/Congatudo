@@ -1,4 +1,9 @@
 const BasicControlCapability = require("../../../core/capabilities/BasicControlCapability");
+const { DeviceMode } = require("@agnoc/core");
+
+const CTRL_VALUE = {
+    STOP: 0,
+};
 
 /**
  * @extends BasicControlCapability<import("../CecotecCongaRobot")>
@@ -17,7 +22,44 @@ module.exports = class CecotecBasicControlCapability extends BasicControlCapabil
             throw new Error("There is no robot connected to server");
         }
 
-        await this.robot.robot.stop();
+        const robot = this.robot.robot;
+        const mode = robot.device.mode?.value;
+        const map = robot.device.map;
+
+        /*
+            Use the mode-specific stop command where available.
+            The generic auto-clean stop does not stop zone, mop or spot tasks reliably.
+         */
+        if (mode === DeviceMode.VALUE.ZONE) {
+            await robot.sendRecv("DEVICE_AREA_CLEAN_REQ", "DEVICE_AREA_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.STOP,
+            });
+        } else if (mode === DeviceMode.VALUE.MOP) {
+            await robot.sendRecv("DEVICE_MOP_FLOOR_CLEAN_REQ", "DEVICE_MOP_FLOOR_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.STOP,
+            });
+        } else if (mode === DeviceMode.VALUE.SPOT && map?.currentSpot) {
+            await robot.sendRecv("DEVICE_MAPID_SET_NAVIGATION_REQ", "DEVICE_MAPID_SET_NAVIGATION_RSP", {
+                mapHeadId: map.id.value,
+                poseX: map.currentSpot.x,
+                poseY: map.currentSpot.y,
+                posePhi: map.currentSpot.phi,
+                ctrlValue: CTRL_VALUE.STOP,
+            });
+        } else {
+            await robot.sendRecv("DEVICE_AUTO_CLEAN_REQ", "DEVICE_AUTO_CLEAN_RSP", {
+                ctrlValue: CTRL_VALUE.STOP,
+                cleanType: 2,
+            });
+        }
+
+        /*
+            The old implementation also rewrote the cleaning plan with all rooms enabled here.
+            That made a stop permanently discard the selected rooms/plan, so we only refresh the map now.
+         */
+        if (map) {
+            await robot.updateMap();
+        }
     }
 
     async pause() {
