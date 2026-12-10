@@ -11,8 +11,9 @@ been adopted or used as a reference.
 - Package used: `@congatudo/core@0.17.3`
 - License: MIT
 
-The maintained fork is used for the Cecotec/Conga protocol layer. Relevant
-upstream work includes:
+The maintained fork is used for the Cecotec/Conga protocol layer. A local
+`patch-package` patch adds the missing edge work-mode mappings (`25`, `26`, `27`,
+`29`) until they are available upstream. Relevant upstream work includes:
 
 - Mop-mode `stop()` fix and receive-timeout increase:
   https://github.com/congatudo/agnoc/pull/70 (contributed by `@inspirationally`)

@@ -1,0 +1,48 @@
+diff --git a/node_modules/@congatudo/core/lib/mappers/device-mode.mapper.js b/node_modules/@congatudo/core/lib/mappers/device-mode.mapper.js
+index d181d1d..3246f59 100644
+--- a/node_modules/@congatudo/core/lib/mappers/device-mode.mapper.js
++++ b/node_modules/@congatudo/core/lib/mappers/device-mode.mapper.js
+@@ -23,6 +23,9 @@ function getDomainValue(mode) {
+   if ([36, 37, 38, 40].includes(mode)) {
+     return VALUE.MOP;
+   }
++  if ([25, 26, 27, 29].includes(mode)) {
++    return VALUE.EDGE;
++  }
+   throw new _domain.DomainException(`Unable to map device mode from mode ${mode}`);
+ }
+ const DeviceModeMapper = class {
+diff --git a/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.d.ts b/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.d.ts
+index 79db2df..9f0b683 100644
+--- a/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.d.ts
++++ b/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.d.ts
+@@ -5,6 +5,7 @@ declare const VALUE: {
+     readonly SPOT: "spot";
+     readonly ZONE: "zone";
+     readonly MOP: "mop";
++    readonly EDGE: "edge";
+ };
+ type Value = ValueOf<typeof VALUE>;
+ export declare class DeviceMode extends ValueObject<Value> {
+@@ -15,6 +16,7 @@ export declare class DeviceMode extends ValueObject<Value> {
+         readonly SPOT: "spot";
+         readonly ZONE: "zone";
+         readonly MOP: "mop";
++        readonly EDGE: "edge";
+     };
+ }
+ export {};
+diff --git a/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.js b/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.js
+index 32bb210..ef81eb6 100644
+--- a/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.js
++++ b/node_modules/@congatudo/core/lib/value-objects/device-mode.value-object.js
+@@ -12,7 +12,8 @@ const VALUE = {
+   NONE: 'none',
+   SPOT: 'spot',
+   ZONE: 'zone',
+-  MOP: 'mop'
++  MOP: 'mop',
++  EDGE: 'edge'
+ };
+ class DeviceMode extends _valueObject.ValueObject {
+   get value() {
