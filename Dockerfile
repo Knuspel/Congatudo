@@ -5,7 +5,7 @@ FROM node:24-alpine AS build_image
 
 # Install dependencies
 RUN apk update && \
-  apk add --no-cache git && \
+  apk add --no-cache git patch build-base python3 linux-headers && \
   rm -rf /var/cache/apk/*
 
 # Create working directory
