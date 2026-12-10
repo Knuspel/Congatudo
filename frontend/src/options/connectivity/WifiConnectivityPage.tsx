@@ -13,6 +13,10 @@ import {
     Input,
     InputAdornment,
     InputLabel,
+    List,
+    ListItem,
+    ListItemIcon,
+    ListItemText,
     Skeleton,
     TextField,
     Typography,
@@ -20,14 +24,17 @@ import {
 } from "@mui/material";
 import React from "react";
 import {
+    Capability,
     useWifiConfigurationMutation,
     useWifiConfigurationPropertiesQuery,
+    useWifiScanQuery,
     useWifiStatusQuery,
     WifiStatus
 } from "../../api";
 import {LoadingButton} from "@mui/lab";
 
 import {
+    Refresh as RefreshIcon,
     Wifi as WifiIcon,
 
     Wifi as WifiStateUnknownIcon,
@@ -44,6 +51,7 @@ import PaperContainer from "../../components/PaperContainer";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import InfoBox from "../../components/InfoBox";
 import DetailPageHeaderRow from "../../components/DetailPageHeaderRow";
+import {useCapabilitiesSupported} from "../../CapabilitiesProvider";
 
 const WifiStatusComponent: React.FunctionComponent<{
     status?: WifiStatus,
@@ -165,7 +173,109 @@ const WifiStatusComponent: React.FunctionComponent<{
     );
 };
 
+const SignalStrengthIcon: React.FunctionComponent<{
+    signal?: number
+}> = ({
+    signal
+}): React.ReactElement => {
+    //Adapted from https://android.stackexchange.com/a/176325 Android 7.1.2
+    if (signal === undefined) {
+        return <WifiStateUnknownIcon/>;
+    } else if (signal >= -55) {
+        return <WifiStateConnected4BarIcon/>;
+    } else if (signal >= -66) {
+        return <WifiStateConnected3BarIcon/>;
+    } else if (signal >= -77) {
+        return <WifiStateConnected2BarIcon/>;
+    } else if (signal >= -88) {
+        return <WifiStateConnected1BarIcon/>;
+    } else {
+        return <WifiStateConnected0BarIcon/>;
+    }
+};
+
+const WifiScanList = (): React.ReactElement => {
+    const {
+        data: wifiScanResult,
+        isFetching: wifiScanFetching,
+        refetch: triggerWifiScan
+    } = useWifiScanQuery();
+
+    const networks = React.useMemo(() => {
+        if (!wifiScanResult) {
+            return [];
+        }
+
+        const deduplicationMap = new Map<string, {ssid: string, signal?: number}>();
+
+        wifiScanResult.forEach(network => {
+            if (network.details.ssid) {
+                const existing = deduplicationMap.get(network.details.ssid);
+
+                if (!existing || (network.details.signal ?? -999) > (existing.signal ?? -999)) {
+                    deduplicationMap.set(network.details.ssid, {
+                        ssid: network.details.ssid,
+                        signal: network.details.signal
+                    });
+                }
+            }
+        });
+
+        return Array.from(deduplicationMap.values()).sort((a, b) => {
+            return (b.signal ?? -999) - (a.signal ?? -999);
+        });
+    }, [wifiScanResult]);
+
+    return (
+        <Grid container direction="column">
+            <Grid item container alignItems="center">
+                <Typography variant="h6" sx={{flexGrow: 1}}>
+                    Nearby networks
+                </Typography>
+                <Button
+                    disabled={wifiScanFetching}
+                    startIcon={<RefreshIcon/>}
+                    onClick={() => {
+                        triggerWifiScan().catch(() => {
+                            /* intentional */
+                        });
+                    }}
+                >
+                    {wifiScanFetching ? "Scanning..." : "Scan"}
+                </Button>
+            </Grid>
+            <Grid item>
+                {
+                    networks.length === 0 ?
+                        <Typography variant="body2" color="textSecondary">
+                            No networks found or the scan is still running.
+                        </Typography> :
+                        <List>
+                            {
+                                networks.map(network => {
+                                    return (
+                                        <ListItem key={network.ssid}>
+                                            <ListItemIcon>
+                                                <SignalStrengthIcon signal={network.signal}/>
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                primary={network.ssid}
+                                                secondary={network.signal !== undefined ? `${network.signal} dBm` : "unknown signal"}
+                                            />
+                                        </ListItem>
+                                    );
+                                })
+                            }
+                        </List>
+                }
+            </Grid>
+        </Grid>
+    );
+};
+
 const WifiConnectivity = (): React.ReactElement => {
+    const [wifiScanSupported] = useCapabilitiesSupported(Capability.WifiScan);
+
     const {
         data: wifiStatus,
         isPending: wifiStatusPending,
@@ -212,6 +322,14 @@ const WifiConnectivity = (): React.ReactElement => {
                 statusError={wifiStatusLoadError}
             />
             <Divider sx={{mt: 1}} style={{marginBottom: "1rem"}}/>
+
+            {
+                wifiScanSupported &&
+                <>
+                    <WifiScanList/>
+                    <Divider sx={{mt: 1}} style={{marginBottom: "1rem"}}/>
+                </>
+            }
 
             <Typography variant="h6" style={{marginBottom: "0.5rem"}}>
                 Change Wi-Fi configuration

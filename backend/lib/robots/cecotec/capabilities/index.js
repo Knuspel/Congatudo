@@ -19,5 +19,6 @@ module.exports = {
     CecotecSpeakerVolumeControlCapability: require("./CecotecSpeakerVolumeControlCapability"),
     CecotecWaterUsageControlCapability: require("./CecotecWaterUsageControlCapability"),
     CecotecWifiConfigurationCapability: require("./CecotecWifiConfigurationCapability"),
+    CecotecWifiScanCapability: require("./CecotecWifiScanCapability"),
     CecotecZoneCleaningCapability: require("./CecotecZoneCleaningCapability"),
 };

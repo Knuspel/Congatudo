@@ -250,6 +250,12 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
                     networkInterface: "wlan0",
                 })
             );
+            this.registerCapability(
+                new capabilities.CecotecWifiScanCapability({
+                    robot: this,
+                    networkInterface: "wlan0",
+                })
+            );
         }
         this.registerCapability(
             new capabilities.CecotecZoneCleaningCapability({
