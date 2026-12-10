@@ -13,18 +13,22 @@ class LinuxWifiScanCapability extends WifiScanCapability {
      * @param {object} options
      * @param {T} options.robot
      * @param {string} options.networkInterface
+     * @param {number} [options.scanTimeout] Soft timeout in milliseconds
+     * @param {number} [options.scanHardTimeout] Hard timeout in milliseconds
      *
      */
     constructor(options) {
         super(options);
 
         this.networkInterface = options.networkInterface;
+        this.scanTimeout = options.scanTimeout ?? MAX_SCAN_TIME;
+        this.scanHardTimeout = options.scanHardTimeout ?? MAX_SCAN_TIME * 10;
 
         /*
             As Wi-Fi scans may take up to a minute in some cases, we have to keep track of
             previous results to be able to respond with _something_ within a reasonable amount of time
 
-            If the scan doesn't finish within ~2s we just send an older result
+            If the scan doesn't finish within the configured timeout we just send an older result.
             We also update the cache in the background when the scan eventually decides to finish
             so that the result will be available next time
 
@@ -49,7 +53,7 @@ class LinuxWifiScanCapability extends WifiScanCapability {
                 const softTimeout = setTimeout(() => {
                     resolved = true;
                     resolve(this.cache);
-                }, MAX_SCAN_TIME);
+                }, this.scanTimeout);
 
                 this.mutex.take(() => {
                     let scanOutputChunksLength = 0;
@@ -61,7 +65,7 @@ class LinuxWifiScanCapability extends WifiScanCapability {
 
                         //the process exiting triggers the "close" event, which then leaves the mutex and resolves the promise
                         scanProcess.kill("SIGTERM");
-                    }, MAX_SCAN_TIME * 10);
+                    }, this.scanHardTimeout);
 
                     scanProcess.on("error", (e) => {
                         if (!mutexLeft) {
@@ -117,7 +121,7 @@ class LinuxWifiScanCapability extends WifiScanCapability {
                 //This should be less confusing for API consumers than an instantly returning scan
                 setTimeout(() => {
                     resolve(this.cache);
-                }, MAX_SCAN_TIME/2);
+                }, this.scanTimeout/2);
             }
         });
     }
