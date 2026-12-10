@@ -27,14 +27,17 @@ upstream work includes:
 - Project: https://github.com/godiak/Congatudo
 - License: Apache-2.0 (same as Congatudo)
 
-The following branches have been used as references and/or sources for planned
+The following branches have been used as references and/or sources for
 Cecotec/Conga improvements:
 
-- `cecotec-conga-cleaning-improvements` — edge-cleaning capability and UI:
+- `cecotec-conga-cleaning-improvements` — edge-cleaning capability and UI
+  (ported and adapted):
   https://github.com/godiak/Congatudo/tree/cecotec-conga-cleaning-improvements
-- `cecotec-zone-cleaning-iterations` — zone-cleaning iteration support:
+- `cecotec-zone-cleaning-iterations` — zone-cleaning iteration support
+  (reference/planned):
   https://github.com/godiak/Congatudo/tree/cecotec-zone-cleaning-iterations
-- `cecotec-segment-cleaning-iterations` — segment-cleaning iteration support:
+- `cecotec-segment-cleaning-iterations` — segment-cleaning iteration support
+  (reference/planned):
   https://github.com/godiak/Congatudo/tree/cecotec-segment-cleaning-iterations
 
 Contributed by `@godiak`.

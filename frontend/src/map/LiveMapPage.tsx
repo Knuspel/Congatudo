@@ -25,11 +25,13 @@ const LiveMapPage = (props: Record<string, never> ): React.ReactElement => {
     const [
         goToLocationCapabilitySupported,
         mapSegmentationCapabilitySupported,
-        zoneCleaningCapabilitySupported
+        zoneCleaningCapabilitySupported,
+        edgeCleaningCapabilitySupported
     ] = useCapabilitiesSupported(
         Capability.GoToLocation,
         Capability.MapSegmentation,
         Capability.ZoneCleaning,
+        Capability.EdgeCleaning,
 
         Capability.Locate
     );
@@ -82,6 +84,7 @@ const LiveMapPage = (props: Record<string, never> ): React.ReactElement => {
         supportedCapabilities={{
             [Capability.MapSegmentation]: mapSegmentationCapabilitySupported,
             [Capability.ZoneCleaning]: zoneCleaningCapabilitySupported,
+            [Capability.EdgeCleaning]: edgeCleaningCapabilitySupported,
             [Capability.GoToLocation]: goToLocationCapabilitySupported
         }}
     />;
