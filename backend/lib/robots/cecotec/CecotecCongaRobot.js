@@ -1,7 +1,9 @@
 const capabilities = require("./capabilities");
+const CecotecQuirkFactory = require("./CecotecQuirkFactory");
 const fs = require("fs");
 const Logger = require("../../Logger");
 const PendingMapChangeValetudoEvent = require("../../valetudo_events/events/PendingMapChangeValetudoEvent");
+const QuirksCapability = require("../../core/capabilities/QuirksCapability");
 const SelectionPreset = require("../../entities/core/ValetudoSelectionPreset");
 const ValetudoRobot = require("../../core/ValetudoRobot");
 const {
@@ -226,6 +228,21 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
                 }),
             })
         );
+
+        const quirkFactory = new CecotecQuirkFactory({ robot: this });
+
+        this.registerCapability(
+            new QuirksCapability({
+                robot: this,
+                quirks: [
+                    quirkFactory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.ECO_MODE),
+                    quirkFactory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.REPEAT_CLEAN),
+                    quirkFactory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.CLEAN_BROKEN),
+                    quirkFactory.getQuirk(CecotecQuirkFactory.KNOWN_QUIRKS.VOICE),
+                ],
+            })
+        );
+
         if (this.config.get("embedded") === true) {
             this.registerCapability(
                 new capabilities.CecotecWifiConfigurationCapability({

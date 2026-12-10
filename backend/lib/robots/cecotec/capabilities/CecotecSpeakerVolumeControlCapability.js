@@ -29,9 +29,11 @@ class CecotecSpeakerVolumeControlCapability extends SpeakerVolumeControlCapabili
             throw new Error("There is no robot connected to server");
         }
 
+        const currentVoice = this.robot.robot.device.config?.voice;
+
         await this.robot.robot.setVoice(
             new DeviceVoice({
-                isEnabled: true,
+                isEnabled: currentVoice ? currentVoice.isEnabled : true,
                 volume: value,
             })
         );
