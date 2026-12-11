@@ -19,8 +19,8 @@ class RobotPositionMapStructure extends MapStructure {
 
     draw(ctxWrapper: Canvas2DContextTrackingWrapper, transformationMatrixToScreenSpace: DOMMatrixInit, scaleFactor: number): void {
         const scaledSize = {
-            width: considerHiDPI(img.width) / (considerHiDPI(4.5) / scaleFactor),
-            height: considerHiDPI(img.height) / (considerHiDPI(4.5) / scaleFactor)
+            width: Math.max(considerHiDPI(img.width) / (considerHiDPI(4.5) / scaleFactor), considerHiDPI(img.width)),
+            height: Math.max(considerHiDPI(img.height) / (considerHiDPI(4.5) / scaleFactor), considerHiDPI(img.height))
         };
 
         if (scaledSize.width < 1 || scaledSize.height < 1) {
