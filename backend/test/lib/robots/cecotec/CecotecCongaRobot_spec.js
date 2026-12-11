@@ -226,109 +226,71 @@ describe("CecotecCongaRobot", function () {
     });
 
     describe("getSegmentEntities", function () {
-        const createTestMap = function () {
-            const offset = 30;
-            const roomPixels = [];
-
-            // 10x10 room outline at (5,5)..(14,14)
-            for (let x = 5; x <= 14; x++) {
-                roomPixels.push(new Pixel({x: x, y: offset - 5}));
-                roomPixels.push(new Pixel({x: x, y: offset - 14}));
-            }
-            for (let y = 5; y <= 14; y++) {
-                roomPixels.push(new Pixel({x: 5, y: offset - y}));
-                roomPixels.push(new Pixel({x: 14, y: offset - y}));
-            }
-
-            const room = new Room({
-                id: ID.generate(),
-                name: "Room",
-                isEnabled: true,
-                center: new Coordinate({x: 10, y: 10}),
-                pixels: roomPixels,
-            });
-            const map = new DeviceMap({
-                id: ID.generate(),
-                size: new Pixel({x: 30, y: 30}),
-                min: new Coordinate({x: 0, y: 0}),
-                max: new Coordinate({x: 30, y: 30}),
-                grid: [],
-                rooms: [room],
-                restrictedZones: [],
-            });
-
-            const fullMap = [];
-            for (let x = 0; x < 30; x++) {
-                fullMap[x] = [];
-                for (let y = 0; y < 30; y++) {
-                    fullMap[x][y] = 255;
-                }
-            }
-            // Keep the boundary fill inside the room outline
-            for (let x = 4; x <= 15; x++) {
-                fullMap[x][4] = 1;
-                fullMap[x][15] = 1;
-            }
-            for (let y = 4; y <= 15; y++) {
-                fullMap[4][y] = 1;
-                fullMap[15][y] = 1;
-            }
-
-            return {
-                map: map,
-                fullMap: fullMap,
-            };
-        };
-
-        const decodeLayer = function (layer) {
-            const decoded = new Set();
-
-            for (let i = 0; i < layer.compressedPixels.length; i = i + 3) {
-                const xStart = layer.compressedPixels[i];
-                const y = layer.compressedPixels[i + 1];
-                const count = layer.compressedPixels[i + 2];
-
-                for (let x = xStart; x < xStart + count; x++) {
-                    decoded.add(`${x},${y}`);
-                }
-            }
-
-            return decoded;
-        };
-
-        it("Should keep all pixels of a filled segment after RLE compression", function () {
+        it("Should fill a room whose median pixel falls on an obstacle", function (done) {
             const conga = newConga();
-            const {map, fullMap} = createTestMap();
-            const layer = conga.getSegmentEntities(map, fullMap)[0];
-            const decoded = decodeLayer(layer);
+            // 10x6 room with a bed (0) at x 2..7, y 2..5: the floor is an inverted U
+            const fullMap = Array.from({ length: 10 }, (_, x) => {
+                return Array.from({ length: 6 }, (_, y) => {
+                    return x >= 2 && x <= 7 && y >= 2 ? 0 : 255;
+                });
+            });
+            // reported pixels (0,5), (9,5), (5,0): their median (5,5) is on the bed
+            const map = {
+                size: { y: 100 },
+                rooms: [{
+                    id: { value: 1 },
+                    isEnabled: true,
+                    name: "Bedroom",
+                    pixels: [{ x: 0, y: 95 }, { x: 9, y: 95 }, { x: 5, y: 100 }],
+                }],
+            };
 
-            for (let x = 5; x <= 14; x++) {
-                for (let y = 5; y <= 14; y++) {
-                    decoded.has(`${x},${y}`).should.be.true();
-                }
-            }
+            const segments = conga.getSegmentEntities(map, fullMap);
+
+            segments.should.have.length(1);
+            segments[0].dimensions.pixelCount.should.equal(36);
+            fullMap.flat().should.not.containEql(255);
+
+            done();
         });
 
-        it("Should fill a segment when its median seed is not on floor", function () {
+        it("Should not let a door line split the room behind it", function (done) {
             const conga = newConga();
-            const {map, fullMap} = createTestMap();
+            // 12x5 free floor: room A is x 0..4, hallway B is x 5..11
+            const fullMap = Array.from({ length: 12 }, () => {
+                return new Array(5).fill(255);
+            });
+            const room = (id, cells) => {
+                return {
+                    id: { value: id },
+                    isEnabled: true,
+                    name: "room" + id,
+                    pixels: cells.map(([x, y]) => {
+                        return { x: x, y: 100 - y };
+                    }),
+                };
+            };
+            const outlineA = [];
+            const outlineB = [];
 
-            // Median of the outline is (10,10). Block that pixel so the regular
-            // fill seed fails and the fallback seed search has to find floor.
-            fullMap[10][10] = 0;
-
-            const layer = conga.getSegmentEntities(map, fullMap)[0];
-            const decoded = decodeLayer(layer);
-
-            for (let x = 5; x <= 14; x++) {
-                for (let y = 5; y <= 14; y++) {
-                    if (x === 10 && y === 10) {
-                        continue;
+            for (let x = 0; x < 12; x++) {
+                for (let y = 0; y < 5; y++) {
+                    if (x <= 4 && (x === 0 || x === 4 || y === 0 || y === 4)) {
+                        outlineA.push([x, y]); // includes the door line at x = 4
+                    } else if (x >= 5 && (x === 11 || y === 0 || y === 4)) {
+                        outlineB.push([x, y]); // open towards the door
                     }
-
-                    decoded.has(`${x},${y}`).should.be.true();
                 }
             }
+
+            const segments = conga.getSegmentEntities({ size: { y: 100 }, rooms: [room(1, outlineA), room(2, outlineB)] }, fullMap);
+
+            segments.map(s => {
+                return s.dimensions.pixelCount;
+            }).should.eql([25, 35]);
+            segments[0].dimensions.x.max.should.equal(4);
+
+            done();
         });
     });
 });

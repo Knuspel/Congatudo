@@ -41,14 +41,8 @@ class SegmentLabelMapStructure extends MapStructure {
         const imageToUse = this.selected ? img_selected : img;
 
         this.scaledIconSize = {
-            width: Math.max(
-                considerHiDPI(imageToUse.width) * (scaleFactor / considerHiDPI(4)),
-                considerHiDPI(imageToUse.width) * 0.8
-            ),
-            height: Math.max(
-                considerHiDPI(imageToUse.height) * (scaleFactor / considerHiDPI(4)),
-                considerHiDPI(imageToUse.height) * 0.8
-            )
+            width: considerHiDPI(imageToUse.width) * (scaleFactor / considerHiDPI(4)),
+            height: considerHiDPI(imageToUse.height) * (scaleFactor / considerHiDPI(4))
         };
 
         ctxWrapper.save();
@@ -60,7 +54,7 @@ class SegmentLabelMapStructure extends MapStructure {
         }
 
         ctx.drawImage(
-            imageToUse,
+            this.getOptimizedImage(imageToUse, this.scaledIconSize.width, this.scaledIconSize.height),
             p0.x - this.scaledIconSize.width / 2,
             p0.y - (this.scaledIconSize.height / 3)*2,
             this.scaledIconSize.width,
@@ -88,7 +82,7 @@ class SegmentLabelMapStructure extends MapStructure {
             ctxWrapper.save();
 
             ctx.textAlign = "center";
-            ctx.font = `${considerHiDPI(fontSize)}px sans-serif`;
+            ctx.font = `${considerHiDPI(fontSize)}px "IBM Plex Sans", "Helvetica", sans-serif`;
             ctx.fillStyle = "rgba(255, 255, 255, 1)";
             ctx.strokeStyle = "rgba(18, 18, 18, 1)";
 
@@ -124,7 +118,7 @@ class SegmentLabelMapStructure extends MapStructure {
 
             ctxWrapper.save();
             ctx.textAlign = "center";
-            ctx.font = `${considerHiDPI(fontSize)}px sans-serif`;
+            ctx.font = `${considerHiDPI(fontSize)}px "IBM Plex Sans", "Helvetica", sans-serif`;
             ctx.fillStyle = "rgba(255, 255, 255, 1)";
             ctx.strokeStyle = "rgba(18, 18, 18, 1)";
 
@@ -158,7 +152,7 @@ class SegmentLabelMapStructure extends MapStructure {
                 let metaString = (this.area / 10000).toPrecision(2) + " m²";
                 metaString += ` (id=${this.id})`;
 
-                ctx.font = `${considerHiDPI(fontSize - 5)}px sans-serif`;
+                ctx.font = `${considerHiDPI(fontSize - 5)}px "IBM Plex Sans", "Helvetica", sans-serif`;
 
                 ctx.lineWidth = considerHiDPI(2.5);
                 ctx.strokeText(
