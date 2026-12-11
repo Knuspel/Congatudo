@@ -4,6 +4,7 @@ import segmentSelectedIconSVG from "../icons/segment_selected.svg";
 import {Canvas2DContextTrackingWrapper} from "../../utils/Canvas2DContextTrackingWrapper";
 import {considerHiDPI, isInsideBox} from "../../utils/helpers";
 import {PointCoordinates} from "../../utils/types";
+import {getSegmentAreaMultiplier} from "../../MapMeasurementConfig";
 
 const img = new Image();
 img.src = segmentIconSVG;
