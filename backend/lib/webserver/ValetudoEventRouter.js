@@ -36,7 +36,11 @@ class ValetudoEventRouter {
             const event = this.valetudoEventStore.getById(req.params.id);
 
             if (event) {
-                if (req.body.interaction) {
+                if (
+                    req.body &&
+                    typeof req.body === "object" &&
+                    typeof req.body.interaction === "string"
+                ) {
                     try {
                         await this.valetudoEventStore.interact(event, req.body.interaction);
                     } catch (e) {

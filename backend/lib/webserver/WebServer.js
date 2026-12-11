@@ -169,9 +169,13 @@ class WebServer {
 
 
         this.app.use((err, req, res, next) => {
-            if (err instanceof swaggerValidation.InputValidationError) {
-                Logger.warn(`Received "${req.method} "to "${req.originalUrl}" with invalid payload`, err.errors);
-                res.status(400).json({message: "Request payload is invalid.", error: err.errors});
+            if (
+                err instanceof swaggerValidation.InputValidationError ||
+                err?.type === "entity.parse.failed" ||
+                err?.statusCode === 400
+            ) {
+                Logger.warn(`Received "${req.method} "to "${req.originalUrl}" with invalid payload`, err.errors ?? err.message);
+                res.status(400).json({message: "Request payload is invalid.", error: err.errors ?? err.message});
             } else {
                 Logger.error("Unhandled WebServer Error", err);
                 res.sendStatus(500);
