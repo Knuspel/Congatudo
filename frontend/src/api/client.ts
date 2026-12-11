@@ -646,7 +646,9 @@ export const fetchValetudoEvents = async (): Promise<Array<ValetudoEvent>> => {
 
 export const sendValetudoEventInteraction = async (interaction: ValetudoEventInteractionContext): Promise<void> => {
     await valetudoAPI
-        .put(`/events/${interaction.id}/interact`, interaction.interaction)
+        .put(`/events/${interaction.id}/interact`, {
+            interaction: interaction.interaction
+        })
         .then(({ status }) => {
             if (status !== 200) {
                 throw new Error("Could not interact with event");
