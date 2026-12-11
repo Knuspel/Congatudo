@@ -378,8 +378,10 @@ module.exports = class CecotecCongaRobot extends ValetudoRobot {
 
         if (robot.device.hasWaitingMap) {
             const event = new PendingMapChangeValetudoEvent({});
+            const existingEvent = this.valetudoEventStore.getById(event.id);
 
-            if (!this.valetudoEventStore.getById(event.id)) {
+            // A processed event must not hide a later map change.
+            if (!existingEvent || existingEvent.processed) {
                 this.valetudoEventStore.raise(event);
             }
         }

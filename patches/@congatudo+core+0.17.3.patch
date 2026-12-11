@@ -46,3 +46,19 @@ index 32bb210..ef81eb6 100644
  };
  class DeviceMode extends _valueObject.ValueObject {
    get value() {
+diff --git a/node_modules/@congatudo/core/lib/emitters/robot.emitter.js b/node_modules/@congatudo/core/lib/emitters/robot.emitter.js
+--- a/node_modules/@congatudo/core/lib/emitters/robot.emitter.js
++++ b/node_modules/@congatudo/core/lib/emitters/robot.emitter.js
+@@ -538,10 +538,11 @@
+     this.emit('updateDevice');
+   }
+   async saveWaitingMap(save) {
+-    await this.sendRecv('DEVICE_MAPID_SET_SAVEWAITINGMAP_INFO_REQ', 'DEVICE_MAPID_SET_SAVEWAITINGMAP_INFO_RSP', {
++    this.send('DEVICE_MAPID_SET_SAVEWAITINGMAP_INFO_REQ', {
+       mode: Number(save)
+     });
+     this.device.updateHasWaitingMap(false);
++    this.emit('updateDevice');
+   }
+   async updateRoom(room) {
+     if (!this.device.map) {

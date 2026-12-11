@@ -20,7 +20,8 @@ class CecotecPendingMapChangeHandlingCapability extends PendingMapChangeHandling
             throw new Error("There is no robot connected to server");
         }
 
-        return this.robot.robot.saveWaitingMap(true);
+        await this.robot.robot.saveWaitingMap(true);
+        this.markEventsAsProcessed();
     }
 
     /**
@@ -31,7 +32,8 @@ class CecotecPendingMapChangeHandlingCapability extends PendingMapChangeHandling
             throw new Error("There is no robot connected to server");
         }
 
-        return this.robot.robot.saveWaitingMap(false);
+        await this.robot.robot.saveWaitingMap(false);
+        this.markEventsAsProcessed();
     }
 }
 
