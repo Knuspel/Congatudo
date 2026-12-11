@@ -40,6 +40,9 @@ Cecotec/Conga improvements:
 - `cecotec-segment-cleaning-iterations` — segment-cleaning iteration support
   (reference/planned):
   https://github.com/godiak/Congatudo/tree/cecotec-segment-cleaning-iterations
+- `ui-configurable-map-measurement-labels` — configurable map measurement labels
+  and manual/automatic zone ordering (ported and adapted):
+  https://github.com/godiak/Congatudo/tree/ui-configurable-map-measurement-labels
 
 Contributed by `@godiak`.
 

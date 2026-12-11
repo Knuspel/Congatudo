@@ -20,6 +20,7 @@ This fork tracks Valetudo and adds Cecotec/Conga-specific work:
 - Plan-preserving stop and resumable pause support.
 - Wi-Fi scanning for embedded installations, with longer timeouts for slow Conga scans.
 - Firmware clean-preference quirks (eco mode, repeat clean, clean broken areas, voice prompts).
+- Configurable map measurement labels and manual/automatic zone ordering.
 - Segment map fixes for missing room areas and unselectable segments.
 
 See the [capabilities overview](docs/usage/capabilities-overview.md), the
