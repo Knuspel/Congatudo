@@ -1,5 +1,6 @@
 const Logger = require("../../../Logger");
 const MapSegmentationCapability = require("../../../core/capabilities/MapSegmentationCapability");
+const { setCleanPreference } = require("../CecotecCleanPreference");
 
 /**
  * @extends MapSegmentationCapability<import("../CecotecCongaRobot")>
@@ -61,17 +62,13 @@ class CecotecMapSegmentationCapability extends MapSegmentationCapability {
      * @private
      */
     async _setNativeRepeatClean(enabled) {
-        if (typeof this.robot.robot.sendRecv !== "function") {
+        if (!this.robot.robot || typeof this.robot.robot.sendRecv !== "function") {
             throw new Error("Segment iterations require native repeatClean support");
         }
 
-        await this.robot.robot.sendRecv(
-            "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
-            "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-            {
-                repeatClean: Boolean(enabled),
-            }
-        );
+        await setCleanPreference(this.robot.robot, {
+            repeatClean: Boolean(enabled),
+        });
     }
 
     /**

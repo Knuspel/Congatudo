@@ -1,4 +1,5 @@
 const CarpetModeControlCapability = require("../../../core/capabilities/CarpetModeControlCapability");
+const { setCleanPreference } = require("../CecotecCleanPreference");
 
 /**
  * @extends CarpetModeControlCapability<import("../CecotecCongaRobot")>
@@ -27,7 +28,9 @@ class CecotecCarpetModeControlCapability extends CarpetModeControlCapability {
             throw new Error("There is no robot connected to server");
         }
 
-        await this.robot.robot.setCarpetMode(true);
+        await setCleanPreference(this.robot.robot, {
+            carpetTurbo: true,
+        });
     }
 
     /**
@@ -39,7 +42,9 @@ class CecotecCarpetModeControlCapability extends CarpetModeControlCapability {
             throw new Error("There is no robot connected to server");
         }
 
-        await this.robot.robot.setCarpetMode(false);
+        await setCleanPreference(this.robot.robot, {
+            carpetTurbo: false,
+        });
     }
 }
 

@@ -1,5 +1,6 @@
 const Quirk = require("../../core/Quirk");
 const { DeviceVoice } = require("@congatudo/core");
+const { setCleanPreference } = require("./CecotecCleanPreference");
 const { StatusStateAttribute } = require("../../entities/state/attributes");
 
 class CecotecQuirkFactory {
@@ -75,34 +76,8 @@ class CecotecQuirkFactory {
 
                 this.assertRobotIsIdle();
 
-                const config = this.robot.robot.device.config;
-                const payload = {
+                await setCleanPreference(this.robot.robot, {
                     [options.requestKey]: enabled,
-                };
-
-                if (config) {
-                    /*
-                        Some firmwares treat omitted clean-preference fields as "reset to default".
-                        Send the full current preference set so changing one quirk cannot alter another.
-                     */
-                    Object.assign(payload, {
-                        ecoMode: config.isEcoModeEnabled,
-                        repeatClean: config.isRepeatCleanEnabled,
-                        cleanBroken: config.isBrokenCleanEnabled,
-                        carpetTurbo: config.isCarpetModeEnabled,
-                        historyMap: config.isHistoryMapEnabled,
-                    });
-                    payload[options.requestKey] = enabled;
-                }
-
-                await this.robot.robot.sendRecv(
-                    "USER_SET_DEVICE_CLEANPREFERENCE_REQ",
-                    "USER_SET_DEVICE_CLEANPREFERENCE_RSP",
-                    payload
-                );
-
-                this.updateConfig({
-                    [options.configKey]: enabled,
                 });
             },
         });
@@ -165,17 +140,6 @@ class CecotecQuirkFactory {
                 return false;
             default:
                 throw new Error(`Received invalid value ${value}`);
-        }
-    }
-
-    /**
-     * @param {object} patch
-     */
-    updateConfig(patch) {
-        const config = this.robot.robot?.device.config;
-
-        if (config) {
-            this.robot.robot.device.updateConfig(config.clone(patch));
         }
     }
 }

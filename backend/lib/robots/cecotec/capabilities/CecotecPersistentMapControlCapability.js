@@ -1,4 +1,5 @@
 const PersistentMapControlCapability = require("../../../core/capabilities/PersistentMapControlCapability");
+const { setCleanPreference } = require("../CecotecCleanPreference");
 
 /**
  * @extends PersistentMapControlCapability<import("../CecotecCongaRobot")>
@@ -23,7 +24,9 @@ class CecotecPersistentMapControlCapability extends PersistentMapControlCapabili
             throw new Error("There is no robot connected to server");
         }
 
-        await this.robot.robot.setHistoryMap(true);
+        await setCleanPreference(this.robot.robot, {
+            historyMap: true,
+        });
         await this.robot.robot.updateMap();
     }
 
@@ -35,7 +38,9 @@ class CecotecPersistentMapControlCapability extends PersistentMapControlCapabili
             throw new Error("There is no robot connected to server");
         }
 
-        await this.robot.robot.setHistoryMap(false);
+        await setCleanPreference(this.robot.robot, {
+            historyMap: false,
+        });
         await this.robot.robot.updateMap();
     }
 }

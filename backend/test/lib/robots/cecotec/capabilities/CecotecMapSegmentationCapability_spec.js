@@ -18,9 +18,9 @@ describe("CecotecMapSegmentationCapability", function () {
                                     {id: {toString: () => "11"}, name: "bathroom"},
                                 ],
                             },
-                            config: {
+                            config: Object.assign({
                                 isRepeatCleanEnabled: options.repeatClean === true,
-                            },
+                            }, options.config),
                         },
                         cleanRooms: cleanRooms,
                         sendRecv: sendRecv,
@@ -78,6 +78,34 @@ describe("CecotecMapSegmentationCapability", function () {
         sendRecv.calledTwice.should.be.true();
         sendRecv.firstCall.args[2].should.deepEqual({repeatClean: true});
         sendRecv.secondCall.args[2].should.deepEqual({repeatClean: true});
+    });
+
+    it("Should preserve all clean preferences when toggling repeatClean", async function () {
+        const {capability, sendRecv} = createCapability({
+            config: {
+                isEcoModeEnabled: true,
+                isBrokenCleanEnabled: true,
+                isCarpetModeEnabled: true,
+                isHistoryMapEnabled: true,
+            },
+        });
+
+        await capability.executeSegmentAction([{id: "10"}], {iterations: 2});
+
+        sendRecv.firstCall.args[2].should.deepEqual({
+            ecoMode: true,
+            repeatClean: true,
+            cleanBroken: true,
+            carpetTurbo: true,
+            historyMap: true,
+        });
+        sendRecv.secondCall.args[2].should.deepEqual({
+            ecoMode: true,
+            repeatClean: false,
+            cleanBroken: true,
+            carpetTurbo: true,
+            historyMap: true,
+        });
     });
 
     it("Should expose iteration properties", function () {
